@@ -17,7 +17,7 @@ const T = {
     s: { x: 'Вбок', y: 'Высота', z: 'От сцены', fov: 'Угол, °', horizon: 'Горизонт', shift: 'Сдвиг' },
     p: { std: 'Обычная', room: 'Комната', show: 'Выставка' },
     sh: { gaps: 'Где нет картинки', rays: 'Точка зрителя и лучи', names: 'Имена экранов', cuts: 'Срезанные углы', person: 'Человек на сцене' },
-    height: h => `${String(h).replace('.', ',')} м`, clip: ['Выставка', 'Зимняя квартира', 'Дождь за окном', 'Квартира с картинами', 'Кухня', 'Белые гости'], scene: n => `сцена ${n}`,
+    height: h => `${String(h).replace('.', ',')} м`, clip: ['Выставка', 'Зимняя квартира', 'Дождь за окном', 'Квартира с картинами', 'Кухня', 'Гости в квартире'], scene: n => `сцена ${n}`,
     total: p => ['Без картинки: ', `${p}%`, ' площади стен'], empty: p => `без картинки ${p}%`, loading: p => `Загружаю ролик, ${p}%`, reading: 'Открываю файл…', cutting: n => `Режу: ${n}`,
     pick: 'экран не выбран', remove: 'Убрать', missing: a => `Пустые экраны: ${a}`, all: 'Файлы есть для всех восьми стен.', size: (a, b) => `${a}, у экрана ${b}`, noFile: 'нет файла',
     floor: 'Пол не используем: картинка идёт только на стены.', ownFile: (n, w, h) => `${n}, ${w} × ${h}`, shrunk: (a, b) => `. Для показа уменьшено с ${a} до ${b} точек в ширину`,
@@ -38,7 +38,7 @@ const T = {
     s: { x: 'Sideways', y: 'Height', z: 'From stage', fov: 'Angle, °', horizon: 'Horizon', shift: 'Shift' },
     p: { std: 'Standard', room: 'Room', show: 'Exhibition' },
     sh: { gaps: 'Where picture is missing', rays: 'Viewer’s point and rays', names: 'Screen names', cuts: 'Cut corners', person: 'Person on stage' },
-    height: h => `${h} m`, clip: ['Exhibition', 'Winter apartment', 'Rain at the window', 'Apartment with paintings', 'Kitchen', 'White guests'], scene: n => `scene ${n}`,
+    height: h => `${h} m`, clip: ['Exhibition', 'Winter apartment', 'Rain at the window', 'Apartment with paintings', 'Kitchen', 'Guests in the apartment'], scene: n => `scene ${n}`,
     total: p => ['Without picture: ', `${p}%`, ' of the wall area'], empty: p => `${p}% without picture`, loading: p => `Loading the clip, ${p}%`, reading: 'Opening the file…', cutting: n => `Cutting: ${n}`,
     pick: 'no screen chosen', remove: 'Remove', missing: a => `Empty screens: ${a}`, all: 'All eight walls have a file.', size: (a, b) => `${a}, the screen is ${b}`, noFile: 'no file',
     floor: 'The floor is not used: only the walls carry picture.', ownFile: (n, w, h) => `${n}, ${w} × ${h}`, shrunk: (a, b) => `. Reduced for viewing from ${a} to ${b} px wide`,
@@ -49,7 +49,7 @@ const T = {
 };
 let lang = 'ru', t = T.ru;
 
-const CLIPS = [['t12_s10_exhibition', 10], ['t11_s06_pictures', 6], ['r1_rain_closed', 1], ['t5_paintings', 5], ['t1_kitchen', 8], ['g_drips', 3]];
+const CLIPS = [['t12_s10_exhibition', 10], ['t11_s06_pictures', 6], ['r1_rain_closed', 1], ['t5_paintings', 5], ['t1_kitchen', 8], ['a34_guests', 3, 'room']];   // name, scene, the picture's own viewer point if it is not the usual one
 const PRESETS = {
   std: { eye: [0, .75, 5.5], fov: 98, horizon: .1, shift: 0 },
   room: { eye: [.01, .75, 5.63], fov: 106.4, horizon: .205, shift: 0 },
@@ -140,7 +140,9 @@ function setSource(m) {
   recalc(); transport();
 }
 async function loadClip(i) {
-  const my = ++token, f = CLIPS[i][0]; clip = i; own = null; base = f; marks();
+  const my = ++token, f = CLIPS[i][0], was = CLIPS[clip][2] || 'std', now = CLIPS[i][2] || 'std';
+  if (was !== now) state.p = copyOf(PRESETS[now]);
+  clip = i; own = null; base = f; marks();
   try {
     const poster = await openImage(await (await fetch(`clips/${f}.jpg`)).blob(), f);
     if (my !== token) return drop(poster);
