@@ -13,9 +13,9 @@ const T = {
     slices: 'Нарезанный кадр', zip: 'Сохранить всё (ZIP)', save: 'Сохранить', close: 'Закрыть', drop: 'Отпустите файлы здесь',
     noSave: 'Здесь браузер не даёт сохранять файлы. Правый клик или долгое нажатие на картинке → «Сохранить изображение».', saveFail: 'Не сохранилось. Попробуйте ещё раз.',
     sliceNote: 'Точные размеры экранов. Линия — настоящий край экрана со срезанными углами.',
-    v: { seat: 'С места', stage: 'Со сцены', eye: 'Из точки зрителя', top: 'Сверху', outside: 'Снаружи', back: 'Из-за сцены' },
+    v: { start: 'Общий вид', seat: 'С места', stage: 'Со сцены', eye: 'Из точки зрителя', top: 'Сверху', outside: 'Снаружи', back: 'Из-за сцены' },
     s: { x: 'Вбок', y: 'Высота', z: 'От сцены', fov: 'Угол, °', horizon: 'Горизонт', shift: 'Сдвиг' },
-    p: { std: 'Обычная', room: 'Комната', show: 'Выставка' },
+    p: { start: 'Общая', std: 'Обычная', room: 'Комната', show: 'Выставка' },
     sh: { gaps: 'Где нет картинки', rays: 'Точка зрителя и лучи', names: 'Имена экранов', cuts: 'Срезанные углы', person: 'Человек на сцене' },
     height: h => `${String(h).replace('.', ',')} м`, clip: ['Выставка', 'Зимняя квартира', 'Дождь за окном', 'Квартира с картинами', 'Кухня', 'Гости в квартире'], scene: n => `сцена ${n}`,
     total: p => ['Без картинки: ', `${p}%`, ' площади стен'], empty: p => `без картинки ${p}%`, loading: p => `Загружаю ролик, ${p}%`, reading: 'Открываю файл…', cutting: n => `Режу: ${n}`,
@@ -34,9 +34,9 @@ const T = {
     slices: 'The frame, cut', zip: 'Save all (ZIP)', save: 'Save', close: 'Close', drop: 'Drop the files here',
     noSave: 'This browser view cannot save files. Right-click or long-press a picture and choose “Save image”.', saveFail: 'Not saved. Please try again.',
     sliceNote: 'Exact screen sizes. The line is the real edge of the screen, with its cut corners.',
-    v: { seat: 'From a seat', stage: 'From the stage', eye: 'From the viewer’s point', top: 'Top', outside: 'Outside', back: 'Behind the stage' },
+    v: { start: 'Overview', seat: 'From a seat', stage: 'From the stage', eye: 'From the viewer’s point', top: 'Top', outside: 'Outside', back: 'Behind the stage' },
     s: { x: 'Sideways', y: 'Height', z: 'From stage', fov: 'Angle, °', horizon: 'Horizon', shift: 'Shift' },
-    p: { std: 'Standard', room: 'Room', show: 'Exhibition' },
+    p: { start: 'Wide', std: 'Standard', room: 'Room', show: 'Exhibition' },
     sh: { gaps: 'Where picture is missing', rays: 'Viewer’s point and rays', names: 'Screen names', cuts: 'Cut corners', person: 'Person on stage' },
     height: h => `${h} m`, clip: ['Exhibition', 'Winter apartment', 'Rain at the window', 'Apartment with paintings', 'Kitchen', 'Guests in the apartment'], scene: n => `scene ${n}`,
     total: p => ['Without picture: ', `${p}%`, ' of the wall area'], empty: p => `${p}% without picture`, loading: p => `Loading the clip, ${p}%`, reading: 'Opening the file…', cutting: n => `Cutting: ${n}`,
@@ -49,12 +49,15 @@ const T = {
 };
 let lang = 'ru', t = T.ru;
 
-const CLIPS = [['t12_s10_exhibition', 10], ['t11_s06_pictures', 6], ['r1_rain_closed', 1], ['t5_paintings', 5], ['t1_kitchen', 8], ['a34_guests', 3, 'room']];   // name, scene, the picture's own viewer point if it is not the usual one
+const CLIPS = [['t12_s10_exhibition', 10], ['t11_s06_pictures', 6], ['r1_rain_closed', 1], ['t5_paintings', 5], ['t1_kitchen', 8], ['a34_guests', 3, 'start']];   // name, scene, the picture's own viewer point if it is not the usual one
 const PRESETS = {
+  start: { eye: [.01, 1.66, 9], fov: 54.7, horizon: .17, shift: .012 },
   std: { eye: [0, .75, 5.5], fov: 98, horizon: .1, shift: 0 },
   room: { eye: [.01, .75, 5.63], fov: 106.4, horizon: .205, shift: 0 },
   show: { eye: [-.19, .85, 5.5], fov: 115, horizon: .089, shift: 0 },
 };
+// what a first visit shows (Peter's frame, 21 Dec 2026): the clip, the second it starts from, his settings and where he stood
+const START = { clip: 5, at: 25, p: 'start', view: { mode: 'walk', at: [.004, .483, 3.154], yaw: -.029, pitch: .3356, fov: 94.43 }, person: 1.7 };
 const SLIDERS = [['x', -3.5, 3.5, .01], ['y', -.2, 4, .01], ['z', -4, 9, .01], ['fov', 20, 150, .1], ['horizon', -.5, 1, .001], ['shift', -.5, .5, .001]];
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
 
@@ -72,8 +75,8 @@ if (room) start();
 function start() {
 const { state, view } = room, S = DAH.SCREENS;
 const copyOf = p => ({ ...p, eye: [...p.eye] });
-state.p = copyOf(PRESETS.std);
-let dirty = true, playing = false, loop = true, sound = false, clip = 0, own = null, base = '', nowView = 'seat', token = 0, hintDone = false;
+state.p = copyOf(PRESETS[START.p]);
+let dirty = true, playing = false, loop = true, sound = false, clip = START.clip, own = null, base = '', nowView = 'start', token = 0, hintDone = false;
 const files = [];                                            // ready screens: { name, media, screen }
 const touch = () => { dirty = true; };
 
@@ -139,7 +142,7 @@ function setSource(m) {
   if (old && old !== m) drop(old);
   recalc(); transport();
 }
-async function loadClip(i) {
+async function loadClip(i, at = 0) {
   const my = ++token, f = CLIPS[i][0], was = CLIPS[clip][2] || 'std', now = CLIPS[i][2] || 'std';
   if (was !== now) state.p = copyOf(PRESETS[now]);
   clip = i; own = null; base = f; marks();
@@ -160,7 +163,7 @@ async function loadClip(i) {
     }
     const m = await openVideo(URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' })), f);
     if (my !== token) return drop(m);
-    if (calm.matches) m.el.currentTime = m.el.duration * .9;
+    if (at) m.el.currentTime = at; else if (calm.matches) m.el.currentTime = m.el.duration * .9;
     setSource(m); if (!calm.matches) play(true);
   } catch (e) { if (my === token) note(t.netT, t.net); }
   finally { if (my === token) busy(); }
@@ -266,6 +269,7 @@ const turn = (from, to) => { const d = to.map((c, i) => c - from[i]); return { y
 const walkTo = (at, to, fov = 60) => { const { yaw, pitch } = turn(at, to); return { mode: 'walk', at, yaw, pitch, fov }; };
 const orbitTo = (from, at, fov = 50) => { const { yaw, pitch, len } = turn(from, at); return { mode: 'orbit', at, yaw, pitch, dist: len, fov }; };
 const VIEWS = {
+  start: () => ({ ...START.view, at: [...START.view.at] }),
   seat: () => walkTo([0, .5, 3.12], [0, .48, -2.8]),
   stage: () => walkTo([0, 1.75, -3.9], [0, 1.45, 3]),
   eye: () => walkTo([...state.p.eye], [state.p.eye[0], state.p.eye[1], state.p.eye[2] - 5], Math.min(100, 2 * Math.atan((.5 + Math.abs(state.p.horizon)) * 2 * Math.tan(state.p.fov * Math.PI / 360) * state.size[1] / state.size[0]) * 180 / Math.PI)),
@@ -520,12 +524,12 @@ function frame(now) {
     const on = p && p.x > 0 && p.x < q.width && p.y > 0 && p.y < q.height && (n !== 'BACK_CENTER' || state.files[n]); tags[n].hidden = !on; if (on) { tags[n].style.left = p.x + 'px'; tags[n].style.top = p.y + 'px'; tags[n].style.opacity = faces ? 1 : .5; }
   }
 }
-speak(); Object.assign(view, VIEWS.seat()); fly(VIEWS.seat(), 'seat'); for (const k in SHOWS) applyShow(k);
-layout(); loadClip(0); requestAnimationFrame(frame);
+state.personHeight = START.person; speak(); Object.assign(view, VIEWS.start()); fly(VIEWS.start(), 'start'); for (const k in SHOWS) applyShow(k);
+layout(); loadClip(START.clip, START.at); requestAnimationFrame(frame);
 
 // a new version of the page keeps the settings
 window.claude?.hot?.snapshot?.(() => ({ p: state.p, lang, clip }));
-window.claude?.hot?.ready?.(d => { if (!d?.p) return; state.p = d.p; if (d.lang in T) lang = d.lang; speak(); if (d.clip) loadClip(d.clip); });
+window.claude?.hot?.ready?.(d => { if (!d?.p) return; state.p = d.p; if (d.lang in T) lang = d.lang; speak(); if (d.clip !== START.clip) { state.p = d.p; loadClip(d.clip); state.p = copyOf(d.p); recalc(); } });
 window.roomApp = { room, state, view, VIEWS, recalc, loadOwn, loadMany, files, play, command, get playing() { return playing; } };   // for tests
 }
 }
