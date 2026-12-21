@@ -78,11 +78,10 @@ input[type=range]::-moz-range-track { height: 2px; background: #4a453d; } input[
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 22px; margin-top: -10px; border-radius: 3px; background: var(--ink); border: 0; }
 input[type=range]::-moz-range-thumb { width: 14px; height: 22px; border-radius: 3px; background: var(--ink); border: 0; }
 
-#clips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#tabs { margin-bottom: 10px; } #tabs button { flex: 1; }
+#clips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 430px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 #clips button { padding: 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: start; background: none; font-size: 15px; line-height: 1.2; color: var(--dim); }
-#clips button:first-child { grid-column: 1 / -1; }
 #clips img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; margin-bottom: 5px; opacity: .62; }
-#clips button:first-child img { aspect-ratio: 2.6; }
 #clips button:hover img { opacity: .85; }
 #clips button[aria-pressed=true] { color: var(--ink); } #clips button[aria-pressed=true] img { opacity: 1; outline: 2px solid var(--ink); outline-offset: -2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips button { padding: 0 12px; }
@@ -130,8 +129,8 @@ dialog header { position: sticky; top: 0; z-index: 1; padding: 18px 0 12px; flex
   #panel { height: 0; padding-block: 0; } #app.open #panel { height: 44dvh; padding-block: 16px 24px; }
   #app.open #hint { display: none; }
   .narrow { display: grid !important; }
-  #clips { grid-template-columns: repeat(5, 148px); overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
-  #clips button { scroll-snap-align: center; } #clips button:first-child { grid-column: auto; } #clips button:first-child img { aspect-ratio: 16 / 9; }
+  #clips { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 148px; max-height: none; overflow: auto hidden; scroll-snap-type: x proximity; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
+  #clips button { scroll-snap-align: center; }
   button, .button, select, #sliders input[type=number], #shows select { min-height: 44px; } #flat button, #clips button { min-height: 0; } #shows label { min-height: 44px; }
   #sheet > div { flex-direction: column; } #sheet figure { flex: none; }
 }

@@ -7,7 +7,7 @@ const T = {
   ru: {
     title: 'Комната', bare: 'Только комната', unbare: 'Показать панели', hint: 'Тяните, чтобы смотреть. WASD — идти.', hintTouch: 'Ведите пальцем, чтобы смотреть.', hintOrbit: 'Тяните, чтобы вращать. Колесо — ближе и дальше.', hintOrbitTouch: 'Ведите пальцем, чтобы вращать. Двумя — ближе и дальше.', pad: 'Идти',
     ok: 'Понятно', loop: 'По кругу', sound: 'Звук', more: 'Настройки', play: 'Пуск', pause: 'Пауза', time: 'Время', modeFlat: 'Одна картинка', modeReady: 'Готовые экраны',
-    source: 'Картинка', own: 'Открыть свой файл', point: 'Точка зрителя', left: 'Стены без картинки', files: 'Файлы по экранам',
+    source: 'Картинка', tab: { anim: 'Анимации', video: 'Видео', pic: 'Картины' }, own: 'Открыть свой файл', point: 'Точка зрителя', left: 'Стены без картинки', files: 'Файлы по экранам',
     filesHelp: 'По одному файлу на экран. Экран узнаём по имени: FRONT, FRONT_LEFT, CR1…', openMany: 'Открыть файлы', fromCut: 'Взять текущий кадр',
     showH: 'Показывать', cutH: 'Нарезка', cut: 'Нарезать этот кадр', cmdHelp: 'Весь ролик режет dah.py на компьютере, с этими же настройками:', copy: 'Скопировать команду', copied: 'Скопировано', copyFail: 'Выделите и скопируйте вручную',
     slices: 'Нарезанный кадр', zip: 'Сохранить всё (ZIP)', save: 'Сохранить', close: 'Закрыть', drop: 'Отпустите файлы здесь',
@@ -17,7 +17,7 @@ const T = {
     s: { x: 'Вбок', y: 'Высота', z: 'От сцены', fov: 'Угол, °', horizon: 'Горизонт', shift: 'Сдвиг' },
     p: { start: 'Общая', std: 'Обычная', room: 'Комната', show: 'Выставка' },
     sh: { gaps: 'Где нет картинки', rays: 'Точка зрителя и лучи', names: 'Имена экранов', cuts: 'Срезанные углы', person: 'Человек на сцене' },
-    height: h => `${String(h).replace('.', ',')} м`, clip: ['Выставка', 'Зимняя квартира', 'Дождь за окном', 'Квартира с картинами', 'Кухня', 'Гости в квартире'], scene: n => `сцена ${n}`,
+    height: h => `${String(h).replace('.', ',')} м`, scene: n => `сцена ${n}`,
     total: p => ['Без картинки: ', `${p}%`, ' площади стен'], empty: p => `без картинки ${p}%`, loading: p => `Загружаю ролик, ${p}%`, reading: 'Открываю файл…', cutting: n => `Режу: ${n}`,
     pick: 'экран не выбран', remove: 'Убрать', missing: a => `Пустые экраны: ${a}`, all: 'Файлы есть для всех восьми стен.', size: (a, b) => `${a}, у экрана ${b}`, noFile: 'нет файла',
     floor: 'Пол не используем: картинка идёт только на стены.', ownFile: (n, w, h) => `${n}, ${w} × ${h}`, shrunk: (a, b) => `. Для показа уменьшено с ${a} до ${b} точек в ширину`,
@@ -28,7 +28,7 @@ const T = {
   en: {
     title: 'The room', bare: 'Room only', unbare: 'Show panels', hint: 'Drag to look. WASD to walk.', hintTouch: 'Drag to look.', hintOrbit: 'Drag to turn. Wheel to zoom.', hintOrbitTouch: 'Drag to turn. Pinch to zoom.', pad: 'Walk',
     ok: 'OK', loop: 'Loop', sound: 'Sound', more: 'Settings', play: 'Play', pause: 'Pause', time: 'Time', modeFlat: 'One picture', modeReady: 'Ready screens',
-    source: 'Picture', own: 'Open your file', point: 'Viewer’s point', left: 'Walls without picture', files: 'Files by screen',
+    source: 'Picture', tab: { anim: 'Animations', video: 'Videos', pic: 'Paintings' }, own: 'Open your file', point: 'Viewer’s point', left: 'Walls without picture', files: 'Files by screen',
     filesHelp: 'One file per screen. The screen is read from the name: FRONT, FRONT_LEFT, CR1…', openMany: 'Open files', fromCut: 'Use the current frame',
     showH: 'Show', cutH: 'Cutting', cut: 'Cut this frame', cmdHelp: 'dah.py cuts the whole clip on the computer with the same settings:', copy: 'Copy the command', copied: 'Copied', copyFail: 'Select it and copy by hand',
     slices: 'The frame, cut', zip: 'Save all (ZIP)', save: 'Save', close: 'Close', drop: 'Drop the files here',
@@ -38,7 +38,7 @@ const T = {
     s: { x: 'Sideways', y: 'Height', z: 'From stage', fov: 'Angle, °', horizon: 'Horizon', shift: 'Shift' },
     p: { start: 'Wide', std: 'Standard', room: 'Room', show: 'Exhibition' },
     sh: { gaps: 'Where picture is missing', rays: 'Viewer’s point and rays', names: 'Screen names', cuts: 'Cut corners', person: 'Person on stage' },
-    height: h => `${h} m`, clip: ['Exhibition', 'Winter apartment', 'Rain at the window', 'Apartment with paintings', 'Kitchen', 'Guests in the apartment'], scene: n => `scene ${n}`,
+    height: h => `${h} m`, scene: n => `scene ${n}`,
     total: p => ['Without picture: ', `${p}%`, ' of the wall area'], empty: p => `${p}% without picture`, loading: p => `Loading the clip, ${p}%`, reading: 'Opening the file…', cutting: n => `Cutting: ${n}`,
     pick: 'no screen chosen', remove: 'Remove', missing: a => `Empty screens: ${a}`, all: 'All eight walls have a file.', size: (a, b) => `${a}, the screen is ${b}`, noFile: 'no file',
     floor: 'The floor is not used: only the walls carry picture.', ownFile: (n, w, h) => `${n}, ${w} × ${h}`, shrunk: (a, b) => `. Reduced for viewing from ${a} to ${b} px wide`,
@@ -49,7 +49,47 @@ const T = {
 };
 let lang = 'ru', t = T.ru;
 
-const CLIPS = [['t12_s10_exhibition', 10], ['t11_s06_pictures', 6], ['r1_rain_closed', 1], ['t5_paintings', 5], ['t1_kitchen', 8], ['a34_guests', 3, 'start']];   // name, scene, the picture's own viewer point if it is not the usual one
+// what the site shows: file, scene, tab, name in both languages, the original file for the command. A missing file is left out of the list.
+const CLIPS = [
+  ['a34_guests', 3, 'anim', 'Гости в квартире', 'Guests in the apartment'],
+  ['b1_theo_in', 2, 'anim', 'Тео на балу: вход', 'Theo at the ball: enters'],
+  ['b2_theo_dance', 2, 'anim', 'Тео на балу: танец', 'Theo at the ball: dances'],
+  ['b3_theo_out', 2, 'anim', 'Тео на балу: уход', 'Theo at the ball: leaves'],
+  ['r1_rain_closed', 1, 'anim', 'Дождь за окном', 'Rain at the window'],
+  ['t5_paintings', 5, 'anim', 'Квартира с картинами', 'Apartment with paintings'],
+  ['t11_s06_pictures', 6, 'anim', 'Зимняя квартира', 'Winter apartment'],
+  ['t1_kitchen', 8, 'anim', 'Кухня', 'Kitchen'],
+  ['t12_s10_exhibition', 10, 'anim', 'Выставка', 'Exhibition'],
+  ['o1_room_whole', 1, 'video', 'Комната целиком', 'The room, whole', 'output/room1.mov'],
+  ['o11_rain_closed', 1, 'video', '1.1 Окно закрыто', '1.1 Window closed', 'output/1.1 loop closed win.mov'],
+  ['o12_window_opens', 1, 'video', '1.2 Окно открывается', '1.2 Window opens', 'output/1.2 win openning.mov'],
+  ['o13_rain_open', 1, 'video', '1.3 Окно открыто', '1.3 Window open', 'output/1.3 loop opened win.mov'],
+  ['o15_transition', 1, 'video', '1.5 Переход', '1.5 Transition', 'output/1.5 transition.mov'],
+  ['o21_ball', 2, 'video', '2.1 Бал', '2.1 Ball', 'output/2.1 ball.mov'],
+  ['o22_ball_theo', 2, 'video', '2.2 Бал, Тео', '2.2 Ball, Theo', 'output/2.2 ball teo.mov'],
+  ['o31_drawing', 3, 'video', '3.1 Рисунок', '3.1 Drawing', 'output/3.1 drawing.mov'],
+  ['o32_door_opens', 3, 'video', '3.2 Дверь открывается', '3.2 Door opens', 'output/3.2 door open.mov'],
+  ['o33_furnishing', 3, 'video', '3.3 Мебель', '3.3 Furnishing', "output/3.3 furnishing'.mov"],
+  ['o34_visitors', 3, 'video', '3.4 Гости', '3.4 Visitors', 'output/3.4 visitors.mov'],
+  ['o35_theo', 3, 'video', '3.5 Тео', '3.5 Theo', 'output/3.5 teo.mov'],
+  ['o36_collapse', 3, 'video', '3.6 Обрушение', '3.6 Collapse', 'output/3.6 collapse.mov'],
+  ['o37_collapse_2', 3, 'video', '3.7 Обрушение 2', '3.7 Collapse 2', 'output/3.7 collapse v2.mov'],
+  ['i01_dark_room', 1, 'pic', 'Тёмная комната', 'The dark room'],
+  ['i02_ball_paper', 2, 'pic', 'Бал на бумаге', 'The ball on paper'],
+  ['i03_empty', 3, 'pic', 'Пустая квартира', 'Empty apartment'],
+  ['i03_furnished', 3, 'pic', 'Квартира с мебелью', 'Furnished apartment'],
+  ['i05_paintings', 5, 'pic', 'Квартира с картинами', 'Apartment with paintings'],
+  ['i05_paintings_dark', 5, 'pic', 'То же, темнее', 'The same, darker'],
+  ['i06_winter', 6, 'pic', 'Зимняя квартира', 'Winter apartment'],
+  ['i06_winter_pictures', 6, 'pic', 'Зимняя, с картинами', 'Winter, with pictures'],
+  ['i07_panorama', 7, 'pic', 'Первая выставка', 'First exhibition'],
+  ['i07_panorama_people', 7, 'pic', 'Первая выставка, люди', 'First exhibition, people'],
+  ['i08_kitchen', 8, 'pic', 'Кухня', 'Kitchen'],
+  ['i08_kitchen_paintings', 8, 'pic', 'Кухня с картинами', 'Kitchen with paintings'],
+  ['i10_hall', 10, 'pic', 'Зал', 'The hall'],
+  ['i10_hall_paintings', 10, 'pic', 'Зал с картинами', 'The hall with paintings'],
+  ['i10_hall_people', 10, 'pic', 'Зал с посетителями', 'The hall with visitors'],
+].map(([f, n, tab, ru, en, src]) => ({ f, n, tab, ru, en, src: src || (tab === 'pic' ? `clips/${f}.jpg` : `out/${f}.mp4`), here: false }));
 const PRESETS = {
   start: { eye: [.01, 1.66, 9], fov: 54.7, horizon: .17, shift: .012 },
   std: { eye: [0, .75, 5.5], fov: 98, horizon: .1, shift: 0 },
@@ -57,7 +97,7 @@ const PRESETS = {
   show: { eye: [-.19, .85, 5.5], fov: 115, horizon: .089, shift: 0 },
 };
 // what a first visit shows (Peter's frame, 21 Dec 2026): the clip, the second it starts from, his settings and where he stood
-const START = { clip: 5, at: 25, p: 'start', view: { mode: 'walk', at: [.004, .483, 3.154], yaw: -.029, pitch: .3356, fov: 94.43 }, person: 1.7 };
+const START = { clip: 0, at: 25, p: 'start', view: { mode: 'walk', at: [.004, .483, 3.154], yaw: -.029, pitch: .3356, fov: 94.43 }, person: 1.7 };
 const SLIDERS = [['x', -3.5, 3.5, .01], ['y', -.2, 4, .01], ['z', -4, 9, .01], ['fov', 20, 150, .1], ['horizon', -.5, 1, .001], ['shift', -.5, .5, .001]];
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
 
@@ -76,7 +116,7 @@ function start() {
 const { state, view } = room, S = DAH.SCREENS;
 const copyOf = p => ({ ...p, eye: [...p.eye] });
 state.p = copyOf(PRESETS[START.p]);
-let dirty = true, playing = false, loop = true, sound = false, clip = START.clip, own = null, base = '', nowView = 'start', token = 0, hintDone = false;
+let dirty = true, playing = false, loop = true, sound = false, clip = START.clip, tab = CLIPS[START.clip].tab, own = null, base = '', nowView = 'start', token = 0, hintDone = false;
 const files = [];                                            // ready screens: { name, media, screen }
 const touch = () => { dirty = true; };
 
@@ -143,9 +183,17 @@ function setSource(m) {
   recalc(); transport();
 }
 async function loadClip(i, at = 0) {
-  const my = ++token, f = CLIPS[i][0], was = CLIPS[clip][2] || 'std', now = CLIPS[i][2] || 'std';
-  if (was !== now) state.p = copyOf(PRESETS[now]);
+  const my = ++token, f = CLIPS[i].f, pic = CLIPS[i].tab === 'pic';
   clip = i; own = null; base = f; marks();
+  if (pic) {
+    try {
+      busy(t.reading);
+      const r = await fetch(`clips/${f}.jpg`); if (!r.ok) throw 0;
+      const m = await openImage(await r.blob(), f); if (my !== token) return drop(m);
+      setSource(m);
+    } catch { if (my === token) note(t.netT, t.net); } finally { if (my === token) busy(); }
+    return;
+  }
   try {
     const poster = await openImage(await (await fetch(`clips/${f}.jpg`)).blob(), f);
     if (my !== token) return drop(poster);
@@ -230,7 +278,7 @@ for (const [k, lo, hi, step] of SLIDERS) {
 }
 const round = x => x > 0 && x < .005 ? '<1' : x < 1 && x > .995 ? '>99' : String(Math.round(x * 100));
 function command() {
-  const p = state.p, file = own ? (/[^\w.\-]/.test(own) ? `"${own}"` : own) : `out/${CLIPS[clip][0]}.mp4`;
+  const p = state.p, file = (n => /[^\w.\-/]/.test(n) ? `"${n}"` : n)(own || CLIPS[clip].src);
   return `python dah.py cut ${file} --eye ${p.eye.map(v => trim(v)).join(',')} --fov ${trim(p.fov)} --horizon ${trim(p.horizon)} --shift ${trim(p.shift)}`;
 }
 const strip = {};
@@ -260,7 +308,7 @@ function recalc() {
   layout(); touch();
 }
 function marks() {
-  [...$('clips').children].forEach((b, i) => b.setAttribute('aria-pressed', !own && i === clip));
+  for (const b of $('clips').children) b.setAttribute('aria-pressed', !own && +b.dataset.i === clip);
   const m = state.source; $('sourceName').textContent = own && m ? t.ownFile(own, m.full || m.w, m.full ? Math.round(m.full * m.h / m.w) : m.h) + (m.full ? t.shrunk(m.full, m.w) : '') : ''; $('sourceName').hidden = !own;
 }
 
@@ -478,6 +526,23 @@ function applyShow(k) { if (k === 'names') $('names').hidden = !SHOWS.names; els
 const TAG_AT = { BACK_LEFT: [1.3, 0], BACK_RIGHT: [-1.3, 0], CANON_LEFT_BOTTOM: [-1, 0], CR2: [.3, 0] };          // off the middle, so that names do not cover each other
 const tags = Object.fromEntries(room.NAMES.map(n => { const s = el('span', { textContent: n }); $('names').append(s); return [n, s]; }));
 
+// ---------- the list of clips, videos and pictures
+function shelf() {
+  const on = CLIPS.map((c, i) => ({ ...c, i })).filter(c => c.here || c.i === clip), tabs = ['anim', 'video', 'pic'].filter(k => on.some(c => c.tab === k));
+  $('tabs').hidden = tabs.length < 2;
+  $('tabs').replaceChildren(...tabs.map(k => { const b = el('button', { textContent: t.tab[k] }); b.setAttribute('aria-pressed', k === tab); b.onclick = () => { tab = k; shelf(); $('clips').scrollTo(0, 0); }; return b; }));
+  $('clips').replaceChildren(...on.filter(c => c.tab === tab).map(c => {
+    const b = el('button', {}, el('img', { src: `clips/${c.f}${c.tab === 'pic' ? '_s' : ''}.jpg`, alt: '' }), `${c[lang]}, ${t.scene(c.n)}`);
+    b.dataset.i = c.i; b.onclick = () => loadClip(c.i); return b;
+  }));
+  marks();
+}
+// only files that are really on the site get a place in the list
+async function look() {
+  await Promise.all(CLIPS.map(async c => { try { c.here = (await fetch(`clips/${c.f}.${c.tab === 'pic' ? 'jpg' : 'mp4'}`, { method: 'HEAD' })).ok; } catch { c.here = false; } }));
+  shelf();
+}
+
 // ---------- words into the page
 function speak() {
   document.documentElement.lang = lang; t = T[lang];
@@ -486,7 +551,7 @@ function speak() {
   $('seek').setAttribute('aria-label', t.time); $('play').setAttribute('aria-label', playing ? t.pause : t.play);
   $('lang').textContent = lang === 'ru' ? 'EN' : 'RU'; $('lang').lang = lang === 'ru' ? 'en' : 'ru';
   $('views').replaceChildren(...Object.keys(VIEWS).map(k => { const b = el('button', { textContent: t.v[k] }); b.dataset.v = k; b.setAttribute('aria-pressed', k === nowView); b.onclick = () => fly(VIEWS[k](), k); return b; }));
-  $('clips').replaceChildren(...CLIPS.map(([f, n], i) => { const b = el('button', {}, el('img', { src: `clips/${f}.jpg`, alt: '' }), `${t.clip[i]}, ${t.scene(n)}`); b.onclick = () => loadClip(i); return b; }));
+  shelf();
   $('presets').replaceChildren(...Object.keys(PRESETS).map(k => { const b = el('button', { textContent: t.p[k] }); b.dataset.p = k; b.onclick = () => { state.p = copyOf(PRESETS[k]); recalc(); }; return b; }));
   for (const [k] of SLIDERS) $('l-' + k).textContent = t.s[k];
   $('shows').replaceChildren(...Object.keys(SHOWS).map(k => {
@@ -525,11 +590,11 @@ function frame(now) {
   }
 }
 state.personHeight = START.person; speak(); Object.assign(view, VIEWS.start()); fly(VIEWS.start(), 'start'); for (const k in SHOWS) applyShow(k);
-layout(); loadClip(START.clip, START.at); requestAnimationFrame(frame);
+layout(); look(); loadClip(START.clip, START.at); requestAnimationFrame(frame);
 
 // a new version of the page keeps the settings
-window.claude?.hot?.snapshot?.(() => ({ p: state.p, lang, clip }));
-window.claude?.hot?.ready?.(d => { if (!d?.p) return; state.p = d.p; if (d.lang in T) lang = d.lang; speak(); if (d.clip !== START.clip) { state.p = d.p; loadClip(d.clip); state.p = copyOf(d.p); recalc(); } });
+window.claude?.hot?.snapshot?.(() => ({ p: state.p, lang, clip: CLIPS[clip].f }));
+window.claude?.hot?.ready?.(d => { if (!d?.p) return; state.p = d.p; if (d.lang in T) lang = d.lang; speak(); const i = CLIPS.findIndex(c => c.f === d.clip); if (i > 0) { tab = CLIPS[i].tab; loadClip(i); shelf(); } });
 window.roomApp = { room, state, view, VIEWS, recalc, loadOwn, loadMany, files, play, command, get playing() { return playing; } };   // for tests
 }
 }

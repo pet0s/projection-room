@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Комната проекций</title>
 <meta name="claude:search" content="A 3D model of a projection room with eight walls. Walk around it, see one flat picture or video projected on them from a chosen viewer point, see how much of each wall stays without picture, and cut the frame into one PNG per screen. Dark, quiet tool with an unfolded strip of all walls. Also: projection mapping previewer, venue simulator.">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +55,7 @@
     <div id="flatMode">
       <section>
         <h2 data-t="source">Картинка</h2>
+        <div id="tabs" class="chips" hidden></div>
         <div id="clips"></div>
         <label class="file button"><input id="own" type="file" accept="video/*,image/*,.mov,.mp4,.webm,.m4v"><span data-t="own">Открыть свой файл</span></label>
         <p id="sourceName" class="dim"></p>
