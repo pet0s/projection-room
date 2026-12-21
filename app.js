@@ -97,7 +97,7 @@ const PRESETS = {
   show: { eye: [-.19, .85, 5.5], fov: 115, horizon: .089, shift: 0 },
 };
 // what a first visit shows (Peter's frame, 21 Dec 2026): the clip, the second it starts from, his settings and where he stood
-const START = { clip: 0, at: 25, p: 'start', view: { mode: 'walk', at: [.004, .483, 3.154], yaw: -.029, pitch: .3356, fov: 94.43 }, person: 1.7 };
+const START = { clip: 0, at: 29.44, p: 'room', view: { mode: 'walk', at: [.077, 1.324, 4.421], yaw: -.0295, pitch: .1474, fov: 87.47 }, person: 1.7 };
 const SLIDERS = [['x', -3.5, 3.5, .01], ['y', -.2, 4, .01], ['z', -4, 9, .01], ['fov', 20, 150, .1], ['horizon', -.5, 1, .001], ['shift', -.5, .5, .001]];
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
 
