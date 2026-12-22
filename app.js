@@ -8,7 +8,7 @@ const T = {
     title: 'Комната', bare: 'Только комната', unbare: 'Показать панели', hint: 'Тяните, чтобы смотреть. WASD — идти.', hintTouch: 'Ведите пальцем, чтобы смотреть.', hintOrbit: 'Тяните, чтобы вращать. Колесо — ближе и дальше.', hintOrbitTouch: 'Ведите пальцем, чтобы вращать. Двумя — ближе и дальше.', pad: 'Идти',
     paper: { raw: 'Бумага: белая', low: 'Бумага: приглушённая', tea: 'Бумага: чайная' }, paperT: 'Нажать, чтобы сменить бумагу',
     ok: 'Понятно', loop: 'По кругу', sound: 'Звук', more: 'Настройки', play: 'Пуск', pause: 'Пауза', time: 'Время', modeFlat: 'Одна картинка', modeReady: 'Готовые экраны',
-    source: 'Картинка', tab: { anim: 'Анимации', video: 'Видео', pic: 'Картины' }, own: 'Открыть свой файл', point: 'Точка зрителя', left: 'Стены без картинки', files: 'Файлы по экранам',
+    source: 'Картинка', tab: { new: 'Новые', anim: 'Первые тесты', video: 'Видео', pic: 'Картины' }, own: 'Открыть свой файл', point: 'Точка зрителя', left: 'Стены без картинки', files: 'Файлы по экранам',
     filesHelp: 'По одному файлу на экран. Экран узнаём по имени: FRONT, FRONT_LEFT, CR1…', openMany: 'Открыть файлы', fromCut: 'Взять текущий кадр',
     showH: 'Показывать', cutH: 'Нарезка', cut: 'Нарезать этот кадр', cmdHelp: 'Весь ролик режет dah.py на компьютере, с этими же настройками:', copy: 'Скопировать команду', copied: 'Скопировано', copyFail: 'Выделите и скопируйте вручную',
     slices: 'Нарезанный кадр', zip: 'Сохранить всё (ZIP)', save: 'Сохранить', close: 'Закрыть', drop: 'Отпустите файлы здесь',
@@ -30,7 +30,7 @@ const T = {
     title: 'The room', bare: 'Room only', unbare: 'Show panels', hint: 'Drag to look. WASD to walk.', hintTouch: 'Drag to look.', hintOrbit: 'Drag to turn. Wheel to zoom.', hintOrbitTouch: 'Drag to turn. Pinch to zoom.', pad: 'Walk',
     paper: { raw: 'Paper: white', low: 'Paper: soft white', tea: 'Paper: tea' }, paperT: 'Click to change the paper',
     ok: 'OK', loop: 'Loop', sound: 'Sound', more: 'Settings', play: 'Play', pause: 'Pause', time: 'Time', modeFlat: 'One picture', modeReady: 'Ready screens',
-    source: 'Picture', tab: { anim: 'Animations', video: 'Videos', pic: 'Paintings' }, own: 'Open your file', point: 'Viewer’s point', left: 'Walls without picture', files: 'Files by screen',
+    source: 'Picture', tab: { new: 'New', anim: 'First tests', video: 'Videos', pic: 'Paintings' }, own: 'Open your file', point: 'Viewer’s point', left: 'Walls without picture', files: 'Files by screen',
     filesHelp: 'One file per screen. The screen is read from the name: FRONT, FRONT_LEFT, CR1…', openMany: 'Open files', fromCut: 'Use the current frame',
     showH: 'Show', cutH: 'Cutting', cut: 'Cut this frame', cmdHelp: 'dah.py cuts the whole clip on the computer with the same settings:', copy: 'Copy the command', copied: 'Copied', copyFail: 'Select it and copy by hand',
     slices: 'The frame, cut', zip: 'Save all (ZIP)', save: 'Save', close: 'Close', drop: 'Drop the files here',
@@ -53,6 +53,60 @@ let lang = 'ru', t = T.ru;
 
 // what the site shows: file, scene, tab, name in both languages, the original file for the command. A missing file is left out of the list.
 const CLIPS = [
+  ['m3_guests', 3, 'new', 'Гости в квартире, чёрные', 'Guests in the apartment, black'],
+  ['m1_room_to_ball', 1, 'new', 'Комнату смывает, бал', 'The room washes away, the ball'],
+  ['m2_guests', 2, 'new', 'Гости танцуют', 'The guests dance'],
+  ['m2_theo_in', 2, 'new', 'Тео: вход и поклон', 'Theo: enters and bows'],
+  ['m2_theo_dance', 2, 'new', 'Тео: танец', 'Theo: dances'],
+  ['m2_theo_out', 2, 'new', 'Тео: уход, зал смывается', 'Theo: leaves, the hall washes away'],
+  ['m3_drawing', 3, 'new', 'Квартира рисуется', 'The apartment is drawn'],
+  ['m3_doors', 3, 'new', 'Двери открываются по очереди', 'Doors open one by one'],
+  ['m3_clouds', 3, 'new', 'Облака, пустая квартира', 'Clouds, empty apartment'],
+  ['m3_furniture_words', 3, 'new', 'Мебель 1: из надписей', 'Furniture 1: out of words'],
+  ['m3_furniture_hand', 3, 'new', 'Мебель 2: рука Тео', "Furniture 2: Theo's hand"],
+  ['m3_furniture_fall', 3, 'new', 'Мебель 3: падает на места', 'Furniture 3: falls into place'],
+  ['m3_clouds_furnished', 3, 'new', 'Облака, с мебелью', 'Clouds, furnished'],
+  ['m3_plants_in', 3, 'new', 'Вырастают растения', 'Plants grow'],
+  ['m3_clouds_plants', 3, 'new', 'Облака и растения', 'Clouds and plants'],
+  ['m3_theo_door', 3, 'new', 'Дверь Тео захлопывается', "Theo's door slams"],
+  ['m3_theo_open', 3, 'new', 'Дверь Тео открывается', "Theo's door opens"],
+  ['m3_smokers', 3, 'new', 'Художники курят', 'The painters smoke'],
+  ['m3_smokers_gone', 3, 'new', 'Исчезают, как дым', 'Gone like smoke'],
+  ['m3_smoke_ceiling', 3, 'new', 'Дым под потолком', 'Smoke under the ceiling'],
+  ['m4_leaving', 4, 'new', 'Гости уходят, чёрные', 'The guests leave, black'],
+  ['m5_paintings', 5, 'new', 'Картины по одной, медленно', 'Paintings one by one, slowly'],
+  ['m5_collapse', 5, 'new', 'Квартира складывается', 'The apartment folds up'],
+  ['m6_winter_in', 6, 'new', 'Зимняя квартира появляется', 'The winter apartment appears'],
+  ['m6_winter', 6, 'new', 'Снег', 'Snow'],
+  ['m6_sower', 6, 'new', '«Сеятель» падает на место', 'The Sower drops into place'],
+  ['m6_sower_loop', 6, 'new', '«Сеятель», петля', 'The Sower, loop'],
+  ['m7_hall_in', 7, 'new', 'Появляется зал', 'The hall appears'],
+  ['m7_enter', 7, 'new', 'Посетители заходят', 'Visitors come in'],
+  ['m7_visit', 7, 'new', 'Посетители ходят', 'Visitors stroll'],
+  ['m7_group_1_in', 7, 'new', 'Группа 1: подходит', 'Group 1: walks up'],
+  ['m7_group_1_look', 7, 'new', 'Группа 1: стоит', 'Group 1: looks'],
+  ['m7_group_1_gone', 7, 'new', 'Группа 1: испаряется', 'Group 1: evaporates'],
+  ['m7_group_2_in', 7, 'new', 'Группа 2: появляется', 'Group 2: appears'],
+  ['m7_group_2_look', 7, 'new', 'Группа 2: стоит', 'Group 2: looks'],
+  ['m7_group_2_gone', 7, 'new', 'Группа 2: испаряется', 'Group 2: evaporates'],
+  ['m7_group_3_in', 7, 'new', 'Группа 3: появляется', 'Group 3: appears'],
+  ['m7_group_3_look', 7, 'new', 'Группа 3: стоит', 'Group 3: looks'],
+  ['m7_group_3_gone', 7, 'new', 'Группа 3: испаряется', 'Group 3: evaporates'],
+  ['m8_kitchen_night', 8, 'new', 'Кухня ночью, свечи', 'Kitchen at night, candles'],
+  ['m9_exhibition_grows', 9, 'new', 'Выставка растёт из окошка', 'The exhibition grows out of the window'],
+  ['m10_hall_dull', 10, 'new', 'Серый зал', 'The grey hall'],
+  ['m10_paintings', 10, 'new', 'Картины приносят цвет', 'The paintings bring colour'],
+  ['m10_open', 10, 'new', 'Открытие: выходят из двери', 'Opening: they come through the door'],
+  ['m10_visit', 10, 'new', 'Открытие: ходят', 'Opening: they stroll'],
+  ['m11_story', 11, 'new', 'Кладбище: вся история', 'Cemetery: the whole story'],
+  ['m11_skull_loop', 11, 'new', 'Череп, петля', 'The skull, loop'],
+  ['m11_boy_loop', 11, 'new', 'Мальчик, петля', 'The boy, loop'],
+  ['m11_wash_to_room', 11, 'new', 'Смыв в комнату', 'Washes into the room'],
+  ['m12_sunflowers', 12, 'new', 'Вырастают подсолнухи', 'Sunflowers grow'],
+  ['m12_loop', 12, 'new', 'Комната с подсолнухами', 'The room with sunflowers'],
+  ['m12_gone', 12, 'new', 'Всё исчезает', 'Everything fades'],
+  ['m13_drawn_to_real', 13, 'new', 'Рисунок становится настоящим', 'The drawing turns real'],
+  ['m13_timeline', 13, 'new', 'Тексты в одну линию', 'The texts in one line'],
   ['a34_guests', 3, 'anim', 'Гости в квартире', 'Guests in the apartment'],
   ['b1_theo_in', 2, 'anim', 'Тео на балу: вход', 'Theo at the ball: enters'],
   ['b2_theo_dance', 2, 'anim', 'Тео на балу: танец', 'Theo at the ball: dances'],
@@ -118,7 +172,7 @@ const PRESETS = {
 };
 // each picture has its own horizon, so the cut changes with it; a clip not named here takes "room". What a person sets by hand is kept for that clip.
 const AIM = [
-  [/^(n6_cemetery|n11_story|m11_|i11_)/, { fov: 108, horizon: -.06 }],
+  [/^(n6_cemetery|n11_story|m11_|i11_)/, { fov: 108, horizon: -.03 }],
   [/^(i10_|t12_|n7_big|m10_)/, { fov: 106.4, horizon: .15 }],
 ];
 const aimOf = f => { const p = { ...PRESETS.room, eye: [...PRESETS.room.eye] }; for (const [re, q] of AIM) if (re.test(f)) Object.assign(p, q); return p; };
@@ -562,7 +616,7 @@ const tags = Object.fromEntries(room.NAMES.map(n => { const s = el('span', { tex
 
 // ---------- the list of clips, videos and pictures
 function shelf() {
-  const on = CLIPS.map((c, i) => ({ ...c, i })).filter(c => c.here || c.i === clip), tabs = ['anim', 'video', 'pic'].filter(k => on.some(c => c.tab === k));
+  const on = CLIPS.map((c, i) => ({ ...c, i })).filter(c => c.here || c.i === clip), tabs = ['new', 'anim', 'video', 'pic'].filter(k => on.some(c => c.tab === k));
   $('tabs').hidden = tabs.length < 2;
   $('tabs').replaceChildren(...tabs.map(k => { const b = el('button', { textContent: t.tab[k] }); b.setAttribute('aria-pressed', k === tab); b.onclick = () => { tab = k; shelf(); $('clips').scrollTo(0, 0); }; return b; }));
   $('clips').replaceChildren(...on.filter(c => c.tab === tab).map(c => {
