@@ -49,6 +49,9 @@ figure{margin:0;max-width:100%}figcaption{font-size:14px;margin-top:6px;line-hei
 figure svg{display:block;max-width:100%;height:auto;overflow:visible}
 .cut{stroke:var(--ink);fill:none}.fold{stroke:var(--fold);fill:none}.sheet{fill:var(--kraft);fill-opacity:.2}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px 40px}.two h3{font-size:18px;font-weight:600;margin-bottom:3px}.two p{max-width:62ch}
+.fix svg{display:block;width:100%;max-width:340px;margin-bottom:8px}.fix path{stroke-linejoin:round;stroke-linecap:round}.bd,.bd path{fill:var(--kraft);stroke:var(--ink);stroke-width:1.5}.cl{fill:none;stroke:var(--fold);stroke-width:4}.cp{fill:var(--card);stroke:var(--fold);stroke-width:2.5}.ar,.fl{fill:none;stroke:var(--ink);stroke-width:2}.st path{fill:none;stroke:var(--kraft);stroke-width:5}
+#lang{display:flex;margin-left:auto}#lang button{min-width:44px;min-height:40px;font-size:15px;font-weight:500;color:var(--mut);border-radius:8px}#lang [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#buy{border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums;min-width:min(100%,520px)}#buy th{text-align:left;font-weight:600;font-size:15px;color:var(--mut)}#buy td,#buy th{padding:9px 22px 9px 0;border-bottom:1px solid var(--line,#0002);vertical-align:top}#buy td:nth-child(n+2){white-space:nowrap}
 @media(max-width:900px){#main{grid-template-columns:minmax(0,1fr)}#stage{min-height:min(62vh,520px)}}
 </style>
 <meta name="robots" content="noindex">
@@ -57,7 +60,7 @@ figure svg{display:block;max-width:100%;height:auto;overflow:visible}
 </head>
 <body>
 <nav class="site" aria-label="Разделы сайта"><a href="../" data-en="JO">ДЖО</a><a href="../room.html" data-en="Room">Комната</a><a href="../roadmap/" data-en="Roadmap">Роадмап</a><a href="../props/" aria-current="page" data-en="Props">Реквизит</a></nav>
-<header class="in"><h1>Реквизит в папке</h1><p>Все вещи лежат плоско в одной папке формата А1 и собираются без инструмента</p></header>
+<header class="in"><h1>Реквизит в папке</h1><p>Все вещи лежат плоско в одной папке формата А1 и собираются без инструмента</p><div id="lang" role="group" aria-label="Язык"><button data-l="ru" lang="ru">RU</button><button data-l="en" lang="en">EN</button></div></header>
 <nav id="list" class="in" aria-label="Вещи"></nav>
 <div id="main">
   <div id="stage">
@@ -69,18 +72,26 @@ figure svg{display:block;max-width:100%;height:auto;overflow:visible}
 <section id="pat" class="in"><div class="top"><div style="flex:1 1 320px"><h2>Выкройка</h2><p>Тёмная линия: резать. Красный пунктир: сгиб. Размеры в сантиметрах.</p></div><button id="save" hidden>Скачать в размере 1:1</button></div><div id="nets"></div></section>
 <section class="in"><h2>Как устроено всё вместе</h2><div class="two">
   <div><h3>Папка стоит, а не лежит</h3><p>На сцене она стоит на корешке, как ящик с карточками. У каждого слоя свой карман и ленточка с рисунком вещи. Актриса тянет за ленточку и вынимает нужное, остальное не трогает.</p></div>
-  <div><h3>Сгиб из ткани</h3><p>Картон режется насквозь, куски соединяет полоска ткани с двух сторон. Такой сгиб работает в обе стороны и не ломается к десятому спектаклю.</p></div>
   <div><h3>Замок вместо клея</h3><p>Сборку держит последняя деталь: сиденье, стелька, муфта. Там, где детали нет, стоят плоские магниты.</p></div>
   <div><h3>Картон под рукой</h3><p>Гофрокартон 3 мм на большое, микрогофра 1,5 мм на мелкое, фанера 4 мм только на мольберт. Рисунок акварелью снаружи, внутри голый картон.</p></div>
 </div></section>
+<section class="in" style="background:var(--card)"><h2>Крепления: почему это стоит</h2><div class="two fix">
+  <div><svg viewBox="0 0 300 120" role="img" aria-label="Два куска картона, между ними щель 3 мм, с двух сторон полоска ткани"><g class="bd"><path d="M12 34h126v14H12zM150 34h126v14H150z"/></g><path class="cl" d="M96 31h96M96 51h96"/><g class="bd"><path d="M12 92h126v14H12zM141 90L236 60l4 13-95 30z"/></g><path class="cl" d="M96 89h44l46-14M96 109h48l46-15"/></svg><h3>Сгиб из ткани</h3><p>Картон режется насквозь. Между кусками щель 3 мм, с двух сторон на ПВА полоска бязи шириной 4 см. Гнётся в обе стороны и не ломается к десятому спектаклю.</p></div>
+  <div><svg viewBox="0 0 300 120" role="img" aria-label="Зажим: короткий рукав надвигается на стык двух планок"><g class="bd"><path d="M12 24h136v18H12zM152 24h136v18H152z"/></g><path class="cp" d="M36 17h62v32H36z"/><path class="ar" d="M106 33h30m-9-7l9 7-9 7"/><g class="bd"><path d="M12 84h136v18H12zM152 84h136v18H152z"/></g><path class="cp" d="M119 77h62v32h-62z"/></svg><h3>Зажим на стыке</h3><p>Короткий плоский рукав из того же картона. Пока вещь сложена, он сидит сбоку от сгиба. Развернули, надвинули на стык, и сгиб больше не гнётся. Один такой держит швабру и лопату, два держат узкую раму.</p></div>
+  <div><svg viewBox="0 0 300 120" role="img" aria-label="Узкая рама сбоку: сзади косынка и мешочек с песком"><path class="bd" d="M120 6h10v100h-10z"/><path class="bd" d="M130 60l62 38v8h-62z"/><path class="cp" d="M166 86c8-7 24-7 26 0l3 12h-32z"/><path class="fl" d="M60 107h190"/></svg><h3>Узкая рама</h3><p>Сзади к ней пришиты две косынки, они отгибаются, как крылья. На них кладётся мешочек с песком на полкило.</p></div>
+  <div><svg viewBox="0 0 300 120" role="img" aria-label="Решётка мольберта: сложена и раскрыта, полочка на двух заклёпках"><g class="st"><path d="M20 84l90 6M20 90l90-6M20 92l90 6M20 98l90-6M20 100l90 6M20 106l90-6"/><path d="M190 106l46-33M236 106l-46-33M190 73l46-33M236 73l-46-33M190 40l46-33M236 40l-46-33"/></g><path class="cp" d="M170 70h86v6h-86z"/><path class="ar" d="M130 92c20-4 26-20 28-44m-7 9l7-9 7 9"/></svg><h3>Мольберт</h3><p>Планки связаны крест-накрест, как в вешалке-гармошке. Пока нет полочки, решётка складывается. Полочка соединяет две заклёпки, расстояние между ними больше не меняется, и всё стоит жёстко на трёх точках.</p></div>
+</div></section>
+<section class="in"><h2>Материалы для сметы</h2><p style="max-width:62ch;margin-bottom:12px;color:var(--mut)">Посчитано по выкройкам. Размер листов обычный, у поставщика он может быть другим. Цен здесь нет: их нужно узнать в магазине.</p><div style="overflow-x:auto"><table id="buy"></table></div></section>
 <section class="in" style="background:var(--card)"><h2>Что решить до раскроя</h2><div class="two">
   <div><h3>Размер папки</h3><p>Сейчас А1, снаружи примерно 90 × 65 см. В папку А2 ботинок и человек в рост не войдут, если не складывать их вдвое чаще.</p></div>
   <div><h3>Садится ли актриса на стул</h3><p>Если да, картонный не годится, нужен складной из фанеры, и его проверяют под весом до репетиции.</p></div>
   <div><h3>Нужны ли картонные посетители</h3><p>В седьмой сцене они уже ходят в проекции.</p></div>
   <div><h3>Где узкая рама</h3><p>Нужна её сцена, тогда станет ясно, что в ней должно быть.</p></div>
+  <div><h3>Череп для могилы</h3><p>Вещь в руках или только проекция. Если вещь, он встанет в этот список.</p></div>
 </div></section>
 <script src="three.min.js"></script>
 <script src="props.js"></script>
 <script src="app.js"></script>
+<script src="lang.js"></script>
 </body>
 </html>

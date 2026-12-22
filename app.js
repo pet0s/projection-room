@@ -15,7 +15,7 @@ const T = {
     sliceNote: 'Точные размеры экранов. Линия — настоящий край экрана со срезанными углами.',
     v: { start: 'Общий вид', seat: 'С места', stage: 'Со сцены', eye: 'Из точки зрителя', top: 'Сверху', outside: 'Снаружи', back: 'Из-за сцены' },
     s: { x: 'Вбок', y: 'Высота', z: 'От сцены', fov: 'Угол, °', horizon: 'Горизонт', shift: 'Сдвиг' },
-    p: { start: 'Общая', std: 'Обычная', room: 'Комната', show: 'Выставка' },
+    p: { scene: 'Для этой сцены', start: 'Общая', std: 'Обычная', room: 'Комната', show: 'Выставка' },
     sh: { gaps: 'Где нет картинки', rays: 'Точка зрителя и лучи', names: 'Имена экранов', cuts: 'Срезанные углы', person: 'Человек на сцене' },
     height: h => `${String(h).replace('.', ',')} м`, scene: n => `сцена ${n}`,
     total: p => ['Без картинки: ', `${p}%`, ' площади стен'], empty: p => `без картинки ${p}%`, loading: p => `Загружаю ролик, ${p}%`, reading: 'Открываю файл…', cutting: n => `Режу: ${n}`,
@@ -36,7 +36,7 @@ const T = {
     sliceNote: 'Exact screen sizes. The line is the real edge of the screen, with its cut corners.',
     v: { start: 'Overview', seat: 'From a seat', stage: 'From the stage', eye: 'From the viewer’s point', top: 'Top', outside: 'Outside', back: 'Behind the stage' },
     s: { x: 'Sideways', y: 'Height', z: 'From stage', fov: 'Angle, °', horizon: 'Horizon', shift: 'Shift' },
-    p: { start: 'Wide', std: 'Standard', room: 'Room', show: 'Exhibition' },
+    p: { scene: 'For this scene', start: 'Wide', std: 'Standard', room: 'Room', show: 'Exhibition' },
     sh: { gaps: 'Where picture is missing', rays: 'Viewer’s point and rays', names: 'Screen names', cuts: 'Cut corners', person: 'Person on stage' },
     height: h => `${h} m`, scene: n => `scene ${n}`,
     total: p => ['Without picture: ', `${p}%`, ' of the wall area'], empty: p => `${p}% without picture`, loading: p => `Loading the clip, ${p}%`, reading: 'Opening the file…', cutting: n => `Cutting: ${n}`,
@@ -114,6 +114,14 @@ const PRESETS = {
   room: { eye: [.01, .75, 5.63], fov: 106.4, horizon: .205, shift: 0 },
   show: { eye: [-.19, .85, 5.5], fov: 115, horizon: .089, shift: 0 },
 };
+// each picture has its own horizon, so the cut changes with it; a clip not named here takes "room". What a person sets by hand is kept for that clip.
+const AIM = [
+  [/^(n6_cemetery|n11_story|m11_|i11_)/, { fov: 108, horizon: -.06 }],
+  [/^(i10_|t12_|n7_big|m10_)/, { fov: 106.4, horizon: .15 }],
+];
+const aimOf = f => { const p = { ...PRESETS.room, eye: [...PRESETS.room.eye] }; for (const [re, q] of AIM) if (re.test(f)) Object.assign(p, q); return p; };
+const kept = { all: {}, load() { try { this.all = JSON.parse(localStorage.getItem('joe-room-cut') || '{}'); } catch {} }, save() { try { localStorage.setItem('joe-room-cut', JSON.stringify(this.all)); } catch {} } };
+kept.load();
 // what a first visit shows (Peter's frame, 21 Dec 2026): the clip, the second it starts from, his settings and where he stood
 const START = { clip: 0, at: 29.44, p: 'room', view: { mode: 'walk', at: [.077, 1.324, 4.421], yaw: -.0295, pitch: .1474, fov: 87.47 }, person: 1.7 };
 const SLIDERS = [['x', -3.5, 3.5, .01], ['y', -.2, 4, .01], ['z', -4, 9, .01], ['fov', 20, 150, .1], ['horizon', -.5, 1, .001], ['shift', -.5, .5, .001]];
@@ -202,7 +210,7 @@ function setSource(m) {
 }
 async function loadClip(i, at = 0) {
   const my = ++token, f = CLIPS[i].f, pic = CLIPS[i].tab === 'pic';
-  clip = i; own = null; base = f; marks();
+  clip = i; own = null; base = f; state.p = copyOf(kept.all[f]?.eye?.length === 3 ? kept.all[f] : aimOf(f)); marks();
   if ($('toRoadmap')) $('toRoadmap').href = `roadmap/#s${CLIPS[i].n}`;   // the site's top bar follows the scene
   if (pic) {
     try {
@@ -287,12 +295,13 @@ $('seek').oninput = () => { const m = lead(); if (!m) return; const at = $('seek
 
 // ---------- point of view: sliders, presets, what stays black
 const get = k => ({ x: state.p.eye[0], y: state.p.eye[1], z: state.p.eye[2] })[k] ?? state.p[k];
+const keep = () => { if (!own) { kept.all[CLIPS[clip].f] = copyOf(state.p); kept.save(); } };
 function set(k, v) { const i = 'xyz'.indexOf(k); if (i >= 0) state.p.eye[i] = v; else state.p[k] = v; }
 const trim = (v, d = 3) => String(+v.toFixed(d));
 for (const [k, lo, hi, step] of SLIDERS) {
   const r = el('input', { type: 'range', id: 's-' + k, min: lo, max: hi, step }), n = el('input', { type: 'number', id: 'n-' + k, min: lo, max: hi, step });
-  r.oninput = () => { set(k, +r.value); recalc(); };
-  n.onchange = () => { const v = parseFloat(n.value); if (isFinite(v)) set(k, Math.min(hi, Math.max(lo, v))); recalc(); };
+  r.oninput = () => { set(k, +r.value); keep(); recalc(); };
+  n.onchange = () => { const v = parseFloat(n.value); if (isFinite(v)) set(k, Math.min(hi, Math.max(lo, v))); keep(); recalc(); };
   const lab = el('label', {}, el('span', { id: 'l-' + k }), r, n); $('sliders').append(lab);
 }
 const round = x => x > 0 && x < .005 ? '<1' : x < 1 && x > .995 ? '>99' : String(Math.round(x * 100));
@@ -322,7 +331,7 @@ function recalc() {
   $('rows').replaceChildren(...rows);
   const [a, b, c] = t.total(round(sum / all)); $('total').replaceChildren(...(state.direct ? [] : [a, el('b', { textContent: b }), c]));
   $('cmd').textContent = command();
-  for (const b of $('presets').children) { const q = PRESETS[b.dataset.p]; b.setAttribute('aria-pressed', JSON.stringify(q) === JSON.stringify(state.p)); }
+  for (const b of $('presets').children) { const q = b.dataset.p === 'scene' ? aimOf(own ? '' : CLIPS[clip].f) : PRESETS[b.dataset.p]; b.setAttribute('aria-pressed', JSON.stringify(q) === JSON.stringify(state.p)); }
   if (nowView === 'eye') Object.assign(view, VIEWS.eye());
   layout(); touch();
 }
@@ -572,7 +581,7 @@ function speak() {
   $('lang').textContent = lang === 'ru' ? 'EN' : 'RU'; $('lang').lang = lang === 'ru' ? 'en' : 'ru';
   $('views').replaceChildren(...Object.keys(VIEWS).map(k => { const b = el('button', { textContent: t.v[k] }); b.dataset.v = k; b.setAttribute('aria-pressed', k === nowView); b.onclick = () => fly(VIEWS[k](), k); return b; }));
   shelf();
-  $('presets').replaceChildren(...Object.keys(PRESETS).map(k => { const b = el('button', { textContent: t.p[k] }); b.dataset.p = k; b.onclick = () => { state.p = copyOf(PRESETS[k]); recalc(); }; return b; }));
+  $('presets').replaceChildren(...['scene', ...Object.keys(PRESETS)].map(k => { const b = el('button', { textContent: t.p[k] }); b.dataset.p = k; b.onclick = () => { if (k === 'scene') { state.p = aimOf(own ? '' : CLIPS[clip].f); if (!own) { delete kept.all[CLIPS[clip].f]; kept.save(); } } else { state.p = copyOf(PRESETS[k]); keep(); } recalc(); }; return b; }));
   for (const [k] of SLIDERS) $('l-' + k).textContent = t.s[k];
   $('shows').replaceChildren(...Object.keys(SHOWS).map(k => {
     const c = el('input', { type: 'checkbox', id: 'show-' + k, checked: SHOWS[k] }); c.onchange = () => { SHOWS[k] = c.checked; applyShow(k); };
@@ -618,7 +627,7 @@ layout(); look(); asked() >= 0 ? open(asked()) : loadClip(START.clip, START.at);
 
 // a new version of the page keeps the settings
 window.claude?.hot?.snapshot?.(() => ({ p: state.p, lang, clip: CLIPS[clip].f }));
-window.claude?.hot?.ready?.(d => { if (!d?.p) return; state.p = d.p; if (d.lang in T) lang = d.lang; speak(); const i = CLIPS.findIndex(c => c.f === d.clip); if (i > 0) { tab = CLIPS[i].tab; loadClip(i); shelf(); } });
+window.claude?.hot?.ready?.(d => { if (!d?.p) return; if (d.lang in T) lang = d.lang; speak(); const i = CLIPS.findIndex(c => c.f === d.clip); if (i > 0) { tab = CLIPS[i].tab; loadClip(i); shelf(); } state.p = d.p; recalc(); });
 window.roomApp = { room, state, view, VIEWS, recalc, loadOwn, loadMany, files, play, command, get playing() { return playing; } };   // for tests
 }
 }

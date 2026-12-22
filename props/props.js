@@ -176,17 +176,23 @@ const FR = { w: 820, h: 580, b: 66 };
 const frame = pose => ({ name: 'рама', id: 'frame', t: 3, paint: 'gold', back: 'gold', panels: [{ poly: rect(0, 0, FR.w, FR.h), holes: [rect(FR.b, FR.b, FR.w - FR.b, FR.h - FR.b)], ang: [0], lay: 0 }], pack: { x: 10, y: 7, r: 0, lev: 5 }, pose });
 const canvas = pose => ({ name: 'холст', id: 'canvas', t: 3, paint: 'white', back: 'sun', panels: [{ poly: rect(FR.b + 2, FR.b + 2, FR.w - FR.b - 2, FR.h - FR.b - 2), ang: [0], lay: 0 }], pack: { x: 10, y: 7, r: 0, lev: 5 }, pose });
 {
-  const legP = () => [{ poly: rect(-34, 0, 34, 780), ang: [0], lay: 0 }, { poly: [[-34, 780], [34, 780], [34, 1530], [20, 1560], [-20, 1560], [-34, 1530]], up: 0, hinge: Z(780, -34, 34), ang: [180, 0, 0], lay: 1 }];
-  const leg = (i, pose) => ({ name: 'нога', t: 4, paint: 'wood', panels: legP(), pack: { x: 0, y: 332 + i * 71, r: -90, lev: 6 }, pose });
-  add({ id: 'easel', n: '10, 11, 12', name: 'Мольберт, холст, рама', scene: '9', time: 'кухня', size: 'высота 154 см, холст 68 × 44 см', states: ['в папке', 'мольберт', 'холст в раме'],
-    how: ['Разогнуть три ноги, каждая сложена пополам. Кольцо надвинуть на сгиб, и нога прямая.', 'Верх трёх ног продеть на одну шпильку, развести треногой, повесить полочку на два крючка.', 'Холст вставить в раму, повернуть четыре картонные вертушки сзади, поставить на полочку.'],
-    note: 'Ноги и полочка из фанеры 4 мм, картон здесь согнётся. Холст лежит в проёме рамы и толщины не добавляет.', trick: 'Холст вырезан из середины рамы.',
-    pieces: [leg(0, [stand(-300, -150, 0, 82, 10)]), leg(1, [stand(300, -150, 0, 82, -10)]), leg(2, [stand(0, 590, 0, 109.5, 0)]),
-      { name: 'полочка', t: 4, paint: 'wood', panels: [{ poly: rect(0, 0, 640, 66), ang: [0], lay: 0 }], pack: { x: 100, y: 512, r: 0, lev: 6 }, pose: [stand(-320, -92, 520)] },
-      { ...frame([stand(-410, -620, 0), stand(-410, -92, 588, 82)]), delay: [.05, 1] }, { ...canvas([stand(-410, -616, 0), stand(-410, -88, 588, 82)]), delay: [.05, 1] }] });
+  // six strips riveted crosswise, like a folding coat rack: pull the top and it grows. The shelf locks it
+  const LL = 680, q0 = 3.5, q1 = 50, cr = Math.cos(q1 * D) * LL / 2, sr = Math.sin(q1 * D) * LL / 2, lat = [], hole = x => oval(x, 0, 3, 3, 8);
+  const strip = [[-LL / 2 - 14, -17], [LL / 2 + 14, -17], [LL / 2 + 20, 0], [LL / 2 + 14, 17], [-LL / 2 - 14, 17], [-LL / 2 - 20, 0]], holes = [hole(-LL / 2), hole(0), hole(LL / 2)];
+  for (let i = 0; i < 3; i++) lat.push({ poly: strip, holes, part: i * 2, up: i * 2 - 1, pin: i ? [-LL / 2, 0] : [0, 0], ang: i ? [2 * q0, 2 * q1] : [q0, q1], lay: 0 },
+    { poly: strip, holes, part: i * 2 + 1, up: i * 2, pin: [0, 0], ang: [-2 * q0, -2 * q1], lay: 1 });
+  const lean = 82, base = -150, foot = z => base + z / Math.tan(lean * D), zt = (5 * sr + 18) * Math.sin(lean * D), yt = foot(zt) + 9, zf = 2 * sr * Math.sin(lean * D) - 9, back = 19.5, yb = yt + zt * Math.tan(back * D);
+  const rear = [{ poly: rect(-34, 0, 34, 700), ang: [0], lay: 0 }, { poly: [[-34, 700], [34, 700], [34, 1400], [20, 1424], [-20, 1424], [-34, 1400]], up: 0, hinge: Z(700, -34, 34), ang: [180, 0], lay: 1 }];
+  add({ id: 'easel', n: '10, 11, 12', name: 'Мольберт, холст, рама', scene: '9', time: 'кухня', size: 'высота 158 см, холст 68 × 44 см', states: ['в папке', 'вырос', 'холст в раме'],
+    how: ['Взять решётку за верх и потянуть: из плоской пачки в ладонь шириной она вырастает до полутора метров, как вешалка-гармошка.', 'Отбросить назад заднюю ногу, она висит на верхней заклёпке.', 'Повесить полочку на две заклёпки: она не даёт решётке сложиться, это замок.', 'Холст вставить в раму, повернуть четыре картонные вертушки сзади, поставить на полочку.'],
+    note: 'Решётка, нога и полочка из фанеры 4 мм, шесть планок на семи болтах с гайками-барашками. Холст лежит в проёме рамы и толщины не добавляет.', trick: 'Одно движение, и мольберт вырастает на глазах.', yaw: -.6,
+    pieces: [{ name: 'планка решётки', t: 4, paint: 'wood', panels: lat, pack: { x: 361, y: 408, r: 0, lev: 6 }, pose: [{ p: [0, foot(sr + 18), (sr + 18) * Math.sin(lean * D)], r: [lean, 0, 0] }] },
+      { name: 'задняя нога', t: 4, paint: 'wood', panels: rear, pack: { x: 26, y: 332, r: -90, lev: 6 }, delay: [.4, 1], pose: [stand(0, yb, 0, 90 + back)] },
+      { name: 'полочка', t: 4, paint: 'wood', panels: [{ poly: rect(0, 0, 640, 62), ang: [0], lay: 0 }], pack: { x: 20, y: 532, r: 0, lev: 6 }, delay: [.6, 1], pose: [stand(-320, foot(zf) - 6, zf - 30, lean)] },
+      { ...frame([stand(-410, -620, 0), stand(-410, foot(zf) - 16, zf + 34, lean)]), delay: [.05, 1] }, { ...canvas([stand(-410, -616, 0), stand(-410, foot(zf) - 12, zf + 34, lean)]), delay: [.05, 1] }] });
   add({ id: 'sun', n: '18', name: 'Подсолнухи', scene: '12', time: 'ближе к концу', size: '82 × 58 см', states: ['в папке', 'белый холст', 'подсолнухи'],
     how: ['Взять раму с белым холстом из девятой сцены.', 'Повернуть её обратной стороной: там подсолнухи.'],
-    note: 'Это моя идея: одна доска на две сцены. Если картины нужны рядом, холст будет второй, это ещё 3 мм в папке.', trick: 'Обратная сторона того же холста.',
+    note: 'Предложение: одна доска на две сцены. Если картины нужны рядом, холст будет второй, это ещё 3 мм в папке.', trick: 'Обратная сторона того же холста.',
     pieces: [frame([stand(-410, 0, 0), stand(410, 0, 0, 90, 0, 180)]), canvas([stand(-410, 2, 0), stand(410, -2, 0, 90, 0, 180)])] });
 }
 
@@ -194,10 +200,11 @@ const canvas = pose => ({ name: 'холст', id: 'canvas', t: 3, paint: 'white'
 {
   const u = [[0, 0], [286, 0], [286, 820], [236, 820], [236, 50], [50, 50], [50, 820], [0, 820]];
   add({ id: 'narrow', n: '16', name: 'Узкая рама', scene: '?', time: 'сцена не выбрана', size: '164 × 29 см', states: ['в папке', 'развернули'],
-    how: ['Разогнуть пополам.', 'Надвинуть два зажима на стыки, рама прямая.'],
-    note: 'В рост человека: в неё можно встать, как в портрет или в зеркало.', trick: 'Просто пополам.',
+    how: ['Разогнуть пополам.', 'Надвинуть два зажима на стыки, рама прямая.', 'Отогнуть назад две косынки внизу: они пришиты к раме полоской ткани, теперь она стоит сама.'],
+    note: 'В рост человека: в неё можно встать, как в портрет или в зеркало. На косынки сзади кладётся мешочек с песком на полкило, тогда рама не упадёт, если её задеть.', trick: 'Пополам и на двух крыльях.',
     pieces: [{ name: 'рама', t: 3, paint: 'gold', pack: { x: 10, y: 291, r: -90, lev: 6 }, pose: [stand(-143, 0, 0)],
-      panels: [{ poly: u, ang: [0], lay: 0 }, { poly: u.map(([x, y]) => [x, 1640 - y]).reverse(), up: 0, hinge: Z(820, 0, 286), ang: [180, 0], lay: 1 }] }] });
+      panels: [{ poly: u, ang: [0], lay: 0 }, { poly: u.map(([x, y]) => [x, 1640 - y]).reverse(), up: 0, hinge: Z(820, 0, 286), ang: [180, 0], lay: 1 },
+        { poly: [[0, 0], [0, 480], [-40, 480], [-260, 40], [-260, 0]], up: 0, hinge: V(0, 0, 480), ang: [-180, -90], lay: 2, win: [.5, 1] }, { poly: [[286, 0], [546, 0], [546, 40], [326, 480], [286, 480]], up: 0, hinge: V(286, 0, 480), ang: [180, 90], lay: 3, win: [.5, 1] }] }] });
 }
 
 // ---------- visitors
@@ -225,14 +232,47 @@ const canvas = pose => ({ name: 'холст', id: 'canvas', t: 3, paint: 'white'
 
 // ---------- potatoes
 {
-  const R = [[58, 40], [50, 44], [62, 46], [54, 38], [48, 42]], at = [[-190, -60, 20], [-40, 60, 100], [70, -90, 160], [190, 30, 65], [10, -230, 130]];
-  add({ id: 'potato', n: '14', name: 'Картошка', scene: '8', time: 'пансион', size: '5 штук по 9–12 см', states: ['в папке', 'на столе'],
-    how: ['Сомкнуть крайние страницы: шесть половинок дают круглую картофелину, магнит держит.', 'Пять штук сидят на одном шнурке: потянуть за конец, и раскрываются все сразу.'],
-    note: 'Тот же приём, что у вазы. Если картошку надо чистить или бросать, проще взять настоящую.', trick: 'Пять штук на одном шнурке.',
-    pieces: R.map(([a, b], i) => {
-      const prof = Array.from({ length: 13 }, (_, k) => { const q = -Math.PI / 2 + k / 12 * Math.PI; return [b * Math.cos(q) * (1 + .07 * Math.sin(q * 3 + i)), a * Math.sin(q)]; });
-      return { name: 'картофелина', t: 1.5, paint: 'potato', panels: star([...prof], 6, -a, a), pack: { x: 545 + i * 58, y: 215, r: 0, lev: 8 }, pose: [{ p: [at[i][0], at[i][1], b - 2], r: [0, 0, at[i][2]] }] };
+  // each one is a "pillow box": two skins, squeeze the ends and it swells into a round uneven lump
+  const at = [[-250, 10, 12], [-95, -25, -20], [60, 15, 25], [215, -20, -8], [-20, -170, 160], [140, -180, 195]];
+  add({ id: 'potato', n: '14', name: 'Картошка', scene: '8', time: 'пансион', size: '6 штук по 11–13 см', states: ['в папке', 'на столе'],
+    how: ['Сжать плоскую заготовку с двух концов: бока выгибаются, и получается круглая неровная картофелина.', 'Подогнуть язычки с двух сторон, они держат форму.', 'Выложить в ряд, как картины на стене.'],
+    note: 'Две округлые стенки, как у подарочной коробочки-подушки, без рёбер наружу. Глазки и земля нарисованы. Если картошку надо чистить или бросать, проще взять настоящую.', trick: 'Сжал, и она надулась.',
+    pieces: at.map((pl, i) => {
+      const n = 6, l = [23, 21, 24, 22, 20, 23][i], ph = 62, a = Array.from({ length: n }, (_, k) => ph - 2 * ph * k / (n - 1)), z = [0]; a.forEach(v => z.push(z[z.length - 1] + l * Math.sin(v * D)));
+      const wob = k => 1 + .06 * Math.sin(k * 1.9 + i * 2.1), hh = k => (6 + 27 * Math.sin(Math.PI * Math.min(Math.max(k / n, .02), .98)) ** .75) * wob(k), hl = k => (6 + 26 * Math.sin(Math.PI * Math.min(Math.max(k / n, .02), .98)) ** .75) * wob(k + 2.5), pan = [];
+      for (const s of [1, -1]) {
+        const b = pan.length;
+        for (let k = 0; k < n; k++) pan.push({ poly: [[k * l, -hl(k)], [k * l + l, -hl(k + 1)], [k * l + l, hh(k + 1)], [k * l, hh(k)]], up: k ? b + k - 1 : -1, hinge: V(k * l, -hl(k), hh(k)), ang: k ? [0, s * 2 * ph / (n - 1)] : [0, -s * ph], lay: s < 0 ? 1 : 0 });
+        for (let k = 0; k < n; k++) for (const e of [1, -1]) {
+          const y0 = e > 0 ? hh(k) : -hl(k), y1 = e > 0 ? hh(k + 1) : -hl(k + 1), d0 = z[k] * 1.12, d1 = z[k + 1] * 1.12, h = [[k * l, y0], [k * l + l, y1]];
+          pan.push({ poly: [h[0], h[1], [k * l + l, y1 + e * d1], [k * l, y0 + e * d0]].filter((v, j, A) => Math.hypot(v[0] - A[(j + 3) % 4][0], v[1] - A[(j + 3) % 4][1]) > .5), up: b + k, hinge: h, ang: [0, -e * s * 63], lay: s < 0 ? 1 : 0 });
+        }
+      }
+      const w = l * a.reduce((s, v) => s + Math.cos(v * D), 0);
+      return { name: 'картофелина', t: 1.5, paint: 'potato', panels: pan, pack: { x: i < 4 ? 536 + (i % 2) * 152 : 20 + (i - 4) * 170, y: i < 4 ? 208 + Math.floor(i / 2) * 172 : 440, r: 0, lev: 8 }, pose: [{ p: [pl[0] - w / 2 * Math.cos(pl[2] * D), pl[1] - w / 2 * Math.sin(pl[2] * D), z[n / 2] + 1], r: [0, 0, pl[2]] }] };
     }) });
+}
+
+// ---------- telephone
+{
+  const w = 170, h = 105, T4 = [0, 1, 2, 3].map(i => ({ poly: rect(i * w, 0, i * w + w, h), up: i - 1, hinge: i ? V(i * w, 0, h) : null, ang: [i === 2 ? 180 : 0, 90, 90], lay: i < 2 ? 0 : 2 }));
+  T4.push({ poly: rect(3, h, w - 3, h + w - 4), up: 0, hinge: Z(h, 3, w - 3), ang: [-179.5, -90, -90], lay: 1, win: [.5, 1], paint: 'lid' });
+  const C = [[-78, 0], [78, 0], ...smooth([[78, 0], [108, -6], [124, -34], [122, -70]], 5).slice(1), [66, -70], ...smooth([[66, -70], [64, -46], [40, -36], [0, -33], [-40, -36], [-64, -46], [-66, -70]], 4).slice(1), [-122, -70], ...smooth([[-122, -70], [-124, -34], [-108, -6], [-78, 0]], 5).slice(1, -1)], fl = C.map(([x, y]) => [x, 40 - y]).reverse();
+  const cups = x => rect(x, -70, x + 56, -30);
+  const hs = [{ poly: C, ang: [0], lay: 0 }, { poly: rect(-78, 0, 78, 40), up: 0, hinge: Z(0, -78, 78), ang: [0, -90, -90], lay: 0 }, { poly: fl, up: 1, hinge: Z(40, -78, 78), ang: [-180, -90, -90], lay: 1 },
+    { poly: cups(-122).map(([x, y]) => [x, y - 40]), up: 0, hinge: Z(-70, -122, -66), ang: [0, 90, 90], lay: 0 }, { poly: cups(66).map(([x, y]) => [x, y - 40]), up: 0, hinge: Z(-70, 66, 122), ang: [0, 90, 90], lay: 0 }];
+  // the cord hangs between two points: found once by pulling a chain tight under its own weight
+  const n = 9, sl = 74, hang = (A, B) => { let q = Array.from({ length: n + 1 }, (_, i) => [A[0] + (B[0] - A[0]) * i / n, A[1] + (B[1] - A[1]) * i / n - 60 * Math.sin(Math.PI * i / n)]);
+    for (let k = 0; k < 900; k++) { q = q.map((v, i) => i && i < n ? [v[0], Math.max(4, v[1] - 1)] : v); for (let m = 0; m < 12; m++) for (let i = 0; i < n; i++) { const a = q[i], b = q[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, f = (d - sl) / d / 2; if (i) { a[0] += dx * f; a[1] += dy * f; } if (i + 1 < n) { b[0] -= dx * f; b[1] -= dy * f; } } } return q; };
+  const dirs = q => { const o = []; let last = 0; for (let i = 0; i < n; i++) { let a = Math.atan2(q[i + 1][1] - q[i][1], q[i + 1][0] - q[i][0]) / D, d = a - last; d -= 360 * Math.round(d / 360); o.push(d); last = a; } return o; };
+  const c1 = dirs(hang([85, 16], [122, 128])), c2 = dirs(hang([85, 16], [262, 330]));
+  const cord = Array.from({ length: n }, (_, i) => ({ poly: rect(i * sl, -4, i * sl + sl, 4), up: i - 1, hinge: V(i * sl, -4, 4), ang: [i ? (i % 2 ? 180 : -180) : 0, -c1[i], -c2[i]], lay: i }));
+  add({ id: 'phone', n: '19', name: 'Телефон', scene: '12', time: 'разговор с сыном', size: 'аппарат 17 × 17 × 11 см, трубка 25 см', states: ['в папке', 'на столе', 'трубка снята'],
+    how: ['Толкнуть плоский рукав за угол: он раскрывается в коробку. Крышку с диском опустить, она запирает коробку.', 'Согнуть трубку по двум линиям, стенки держит магнит. Положить на аппарат.', 'Снять трубку: шнур настоящий, витой, он тянется за ней.'],
+    note: 'Диск, рычаг и сетка трубки нарисованы. Трубка весит несколько граммов, играть вес должна актриса. Если нужен вес, внутрь приклеить пару гаек.', trick: 'Аппарат открывается, как стул, а шнур настоящий.',
+    pieces: [{ name: 'аппарат', t: 1.5, paint: 'phone', panels: T4, pack: { x: 4, y: 464, r: 0, lev: 7 }, pose: [stand(-85, -85, 0), stand(-85, -85, 0)] },
+      { name: 'трубка', t: 1.5, paint: 'phone', panels: hs, delay: [.1, .9], pack: { x: 490, y: 540, r: 0, lev: 7 }, pose: [stand(0, -20, 178), stand(200, -20, 400, 90, 38, 0)] },
+      { name: 'шнур', t: .4, k: 'cloth', paint: 'cord', panels: cord, delay: [.1, .9], pack: { x: 660, y: 420, r: 0, lev: 7 }, pose: [{ p: [85, 0, 16], r: [0, 0, 0] }, { p: [85, 0, 16], r: [0, 0, 0] }] }] });
 }
 
 // ---------- fold maths: 4x4 matrices, row by row
