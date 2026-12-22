@@ -6,6 +6,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const T = {
   ru: {
     title: 'Комната', bare: 'Только комната', unbare: 'Показать панели', hint: 'Тяните, чтобы смотреть. WASD — идти.', hintTouch: 'Ведите пальцем, чтобы смотреть.', hintOrbit: 'Тяните, чтобы вращать. Колесо — ближе и дальше.', hintOrbitTouch: 'Ведите пальцем, чтобы вращать. Двумя — ближе и дальше.', pad: 'Идти',
+    paper: { raw: 'Бумага: белая', low: 'Бумага: приглушённая', tea: 'Бумага: чайная' }, paperT: 'Нажать, чтобы сменить бумагу',
     ok: 'Понятно', loop: 'По кругу', sound: 'Звук', more: 'Настройки', play: 'Пуск', pause: 'Пауза', time: 'Время', modeFlat: 'Одна картинка', modeReady: 'Готовые экраны',
     source: 'Картинка', tab: { anim: 'Анимации', video: 'Видео', pic: 'Картины' }, own: 'Открыть свой файл', point: 'Точка зрителя', left: 'Стены без картинки', files: 'Файлы по экранам',
     filesHelp: 'По одному файлу на экран. Экран узнаём по имени: FRONT, FRONT_LEFT, CR1…', openMany: 'Открыть файлы', fromCut: 'Взять текущий кадр',
@@ -27,6 +28,7 @@ const T = {
   },
   en: {
     title: 'The room', bare: 'Room only', unbare: 'Show panels', hint: 'Drag to look. WASD to walk.', hintTouch: 'Drag to look.', hintOrbit: 'Drag to turn. Wheel to zoom.', hintOrbitTouch: 'Drag to turn. Pinch to zoom.', pad: 'Walk',
+    paper: { raw: 'Paper: white', low: 'Paper: soft white', tea: 'Paper: tea' }, paperT: 'Click to change the paper',
     ok: 'OK', loop: 'Loop', sound: 'Sound', more: 'Settings', play: 'Play', pause: 'Pause', time: 'Time', modeFlat: 'One picture', modeReady: 'Ready screens',
     source: 'Picture', tab: { anim: 'Animations', video: 'Videos', pic: 'Paintings' }, own: 'Open your file', point: 'Viewer’s point', left: 'Walls without picture', files: 'Files by screen',
     filesHelp: 'One file per screen. The screen is read from the name: FRONT, FRONT_LEFT, CR1…', openMany: 'Open files', fromCut: 'Use the current frame',
@@ -206,7 +208,7 @@ function drop(m) {
 function setSource(m) {
   const old = state.source; state.source = m; state.size = [m.w, m.h];
   if (old && old !== m) drop(old);
-  recalc(); transport();
+  recalc(); transport(); showPaper();
 }
 async function loadClip(i, at = 0) {
   const my = ++token, f = CLIPS[i].f, pic = CLIPS[i].tab === 'pic';
@@ -289,6 +291,10 @@ function tick() {
   $('seek').style.setProperty('--at', $('seek').value * 100 + '%'); $('time').value = `${clock(m.currentTime)} / ${clock(m.duration)}`;
 }
 $('play').onclick = () => play(!playing);
+// the paper: the same picture as painted, with the white brought down, or on an old tea-coloured sheet. A person's own files are shown as they are.
+const PAPERS = ['raw', 'low', 'tea']; let paper = 'low'; try { const k = localStorage.getItem('joe-paper'); if (PAPERS.includes(k)) paper = k; } catch {}
+const showPaper = () => { const k = own || state.direct ? 'raw' : paper; room.show.paper(PAPERS.indexOf(k), touch); $('paper').textContent = t.paper[k]; $('paper').disabled = !!own || state.direct; $('paper').title = t.paperT; touch(); };
+$('paper').onclick = () => { paper = PAPERS[(PAPERS.indexOf(paper) + 1) % 3]; try { localStorage.setItem('joe-paper', paper); } catch {} showPaper(); };
 $('loop').onclick = () => { loop = !loop; play(playing); transport(); };
 $('sound').onclick = () => { sound = !sound; play(playing); transport(); };
 $('seek').oninput = () => { const m = lead(); if (!m) return; const at = $('seek').value * m.duration; active().forEach(v => { v.currentTime = Math.min(at, v.duration - .001); }); tick(); };
@@ -441,7 +447,7 @@ function setMode(ready) {
   play(false); state.direct = ready;
   for (const b of $('mode').children) b.setAttribute('aria-pressed', (b.dataset.mode === 'ready') === ready);
   $('flatMode').hidden = $('cutting').hidden = ready; $('readyMode').hidden = !ready;
-  assign(); transport(); if (!calm.matches) play(true);
+  assign(); transport(); showPaper(); if (!calm.matches) play(true);
 }
 for (const b of $('mode').children) b.onclick = () => setMode(b.dataset.mode === 'ready');
 function assign() {
@@ -573,7 +579,7 @@ async function look() {
 
 // ---------- words into the page
 function speak() {
-  document.documentElement.lang = lang; t = T[lang];
+  document.documentElement.lang = lang; t = T[lang]; showPaper();
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t];
   for (const e of document.querySelectorAll('[data-en]')) { e.dataset.ru ??= e.textContent; e.textContent = e.dataset[lang]; }
   for (const e of document.querySelectorAll('[data-ta]')) { e.setAttribute('aria-label', t[e.dataset.ta]); e.title = t[e.dataset.ta]; }

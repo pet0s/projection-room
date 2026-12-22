@@ -71,6 +71,8 @@ header { grid-area: head; background: var(--panel); display: flex; align-items: 
 output { font-variant-numeric: tabular-nums; color: var(--dim); font-size: 14px; white-space: nowrap; }
 .still #play, .still #seek, .still #time, .still #loop, .still #sound { visibility: hidden; }
 #more { display: none; }
+#paper { white-space: nowrap; min-height: 44px; padding: 0 14px; }
+#paper:disabled { opacity: .5; }
 
 input[type=range] { -webkit-appearance: none; appearance: none; height: 28px; margin: 0; background: none; cursor: pointer; width: 100%; }
 input[type=range]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--ink), var(--ink)) 0 / var(--at, 0%) 100% no-repeat #4a453d; }

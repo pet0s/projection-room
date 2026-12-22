@@ -9,6 +9,16 @@ const Room = (() => {
   const FLAT = { FRONT: 0, FRONT_LEFT: -6.18, BACK_LEFT: -11.03, CANON_LEFT_BOTTOM: -11.025, FRONT_RIGHT: 6.32, BACK_RIGHT: 11.23, CR1: 9.88, CR2: 11.575 };
   const FLAT_BOX = { x0: -13.33, x1: 13.45, y0: -.25, y1: 5.05 };
 
+  // the paper the whole show is on: 0 as painted, 1 the white brought down, 2 an old tea-coloured sheet. Same sums as anim/paper.py tone()
+  const PAPER = `
+    uniform float tone; uniform sampler2D paper;
+    vec3 toned(vec3 x, vec2 uv) {
+      if (tone < .5) return x;
+      if (tone > 1.5) { vec3 o = pow(max(x, 0.), vec3(1.06)) * texture2D(paper, uv).rgb; float g = (o.r + o.g + o.b) / 3.; return g + (o - g) * 1.06; }
+      float y = max(x.r, max(x.g, x.b)), u = clamp((y - .38) / .62, 0., 1.), y2 = y < .38 ? y : .38 + (.8353 - .38) * (1.32 * u - .32 * u * u);
+      float pale = clamp((min(x.r, min(x.g, x.b)) - .75) / .2, 0., 1.);
+      return x * y2 / max(y, 1e-3) * mix(vec3(1.), vec3(1., .9859, .9531), pale);
+    }`;
   const PROJECT = `
     uniform sampler2D map; uniform mat3 V; uniform vec3 eye; uniform float direct, has;
     varying vec3 vRoom; varying vec2 vPix; varying vec2 vLoc;
@@ -24,7 +34,7 @@ const Room = (() => {
     attribute vec3 room; attribute vec2 pix; attribute vec2 loc;
     varying vec3 vRoom; varying vec2 vPix; varying vec2 vLoc;
     void main() { vRoom = room; vPix = pix; vLoc = loc; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
-  const WALL_F = PROJECT + `
+  const WALL_F = PAPER + PROJECT + `
     uniform float gaps, density, back; uniform vec3 accent;
     void main() {
       vec3 p = place();
@@ -33,7 +43,7 @@ const Room = (() => {
       float s = fract((vLoc.x + vLoc.y) * density), w = fwidth((vLoc.x + vLoc.y) * density);
       float line = smoothstep(.0, w, s) * (1. - smoothstep(.22, .22 + w, s));
       empty = mix(empty, accent, gaps * line * .62);
-      vec3 c = mix(empty, t.rgb * t.a, p.z);
+      vec3 c = mix(empty, toned(t.rgb * t.a, p.xy), p.z);
       gl_FragColor = back > .5 ? vec4(c * .55 + .02, .34) : vec4(c, 1.);
     }`;
 
@@ -53,7 +63,7 @@ const Room = (() => {
     }`;
 
   // one slice, pixel for pixel; the same cubic filter as cv2.remap(INTER_CUBIC, BORDER_CONSTANT)
-  const CUT_F = `
+  const CUT_F = PAPER + `
     uniform sampler2D map; uniform mat3 H; uniform float probe;
     vec4 w4(float x) {
       const float A = -.75;
@@ -79,7 +89,7 @@ const Room = (() => {
         vec4 t = texelFetch(map, k, 0);
         c += t.rgb * t.a * wx[x] * wy[y];
       }
-      gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
+      gl_FragColor = vec4(clamp(toned(clamp(c, 0., 1.), q.xy / q.z / vec2(size)), 0., 1.), 1.);
     }`;
 
   function wallGeometry(name, place) {
@@ -106,7 +116,11 @@ const Room = (() => {
     const flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
 
     const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
-    const shared = { V: { value: new THREE.Matrix3() }, eye: { value: new THREE.Vector3() }, direct: { value: 0 }, accent: { value: new THREE.Vector3(.898, .56, .47) }, gaps: { value: 0 } };
+    const sheet = new THREE.Texture(), sheetPic = new Image(); sheet.flipY = false;
+    sheetPic.onload = () => { sheet.image = sheetPic; sheet.needsUpdate = true; onPaper(); }; sheetPic.src = 'paper_tea.jpg';
+    let onPaper = () => {};
+    const papers = { tone: { value: 1 }, paper: { value: sheet } };
+    const shared = { ...papers, V: { value: new THREE.Matrix3() }, eye: { value: new THREE.Vector3() }, direct: { value: 0 }, accent: { value: new THREE.Vector3(.898, .56, .47) }, gaps: { value: 0 } };
     const walls = {}, frames = [], cutFrames = [];
 
     for (const name of NAMES) {
@@ -289,7 +303,7 @@ const Room = (() => {
 
     // ---- cutting
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      uniforms: { map: { value: black }, H: { value: new THREE.Matrix3() }, probe: { value: 0 } },
+      uniforms: { ...papers, map: { value: black }, H: { value: new THREE.Matrix3() }, probe: { value: 0 } },
       vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: CUT_F, depthTest: false }));
     quad.frustumCulled = false;
     const cutScene = new THREE.Scene(); cutScene.add(quad);
@@ -307,6 +321,7 @@ const Room = (() => {
     }
 
     const show = {
+      paper: (n, redraw) => { papers.tone.value = n; if (redraw) onPaper = redraw; },
       gaps: on => { shared.gaps.value = on ? 1 : 0; },
       rays: on => { state.rays = on; },
       cuts: on => { cutFrames.forEach(l => { l.visible = on; }); frames.forEach(l => { l.material.opacity = on ? .8 : .13; }); },
