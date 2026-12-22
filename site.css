@@ -1,0 +1,8 @@
+/* the bar on top of every page of the site */
+.site{position:relative;z-index:5;display:flex;gap:2px;align-items:stretch;height:46px;padding:0 max(8px,env(safe-area-inset-left,0px));background:#0c0b0a;color:#ebe5d9;font:500 16px/1 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:auto;scrollbar-width:none}
+.site a{flex:none;display:flex;align-items:center;padding:0 12px;color:inherit;text-decoration:none;box-shadow:inset 0 -3px 0 transparent}
+.site a:first-child{font:400 24px/1 "Oranienbaum","Times New Roman",serif}
+.site a:hover{background:#25221e}
+.site [aria-current]{box-shadow:inset 0 -3px 0 #e0a50c}
+.site a:focus-visible{outline:2px solid #e0a50c;outline-offset:-3px}
+@media(max-width:480px){.site{font-size:15px}.site a{padding:0 9px}}

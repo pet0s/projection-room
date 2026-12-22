@@ -1,112 +1,66 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Комната проекций</title>
-<meta name="claude:search" content="A 3D model of a projection room with eight walls. Walk around it, see one flat picture or video projected on them from a chosen viewer point, see how much of each wall stays without picture, and cut the frame into one PNG per screen. Dark, quiet tool with an unfolded strip of all walls. Also: projection mapping previewer, venue simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<title>ДЖО</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:wght@400;500;650&display=swap">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Oranienbaum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1b2330;--mut:#566070;--paper:#eceeec;--floor:#d6dcda;--line:#c3cacb;--ok:#22784e;--see:#2a66ad;--pic:#e0a50c;--none:#c2501c;--open:#8a93a0;--disp:"Oranienbaum","Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0;font-weight:400}a{color:inherit}
+:focus-visible{outline:3px solid var(--pic);outline-offset:3px}
+.hero{position:relative;display:block;height:clamp(460px,min(52vw,100svh - 46px),1000px);background:#0c0b0a;color:#f3eee3;text-align:center;text-decoration:none;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero div{position:absolute;inset:5% 20px auto}
+h1{font:400 clamp(72px,10vw,168px)/.9 var(--disp)}
+.hero p{margin-top:.5em;font-size:clamp(16px,1.35vw,21px);text-wrap:balance}
+.go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:var(--pic);color:#1b1208;font-weight:600;text-decoration:none}
+.hero .go{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);white-space:nowrap}
+.hero:hover .go,.go:hover{background:#f2bb2f}
+section{padding:44px max(24px,4vw) 52px}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;margin-bottom:26px}
+.top div{flex:1 1 380px}h2{font:400 clamp(38px,4vw,56px)/1 var(--disp)}.top p{margin-top:8px;color:var(--mut)}
+.top .go{background:var(--ink);color:#fff}.top .go:hover{background:#34405a}
+.film{display:flex;gap:6px}
+.film a{flex:1 1 0;text-decoration:none;transition:flex-grow .35s ease}
+.film img{display:block;width:100%;height:clamp(220px,27vw,380px);object-fit:cover}
+.film a:hover,.film a:focus-visible{flex-grow:4.5}
+.film b{display:block;margin-top:9px;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film i,.key i{background:var(--c)}
+.film span{display:flex;gap:2px;margin-top:6px}.film i{flex:1;height:7px}
+.ok{--c:var(--ok)}.see{--c:var(--see)}.pic{--c:var(--pic)}.none{--c:var(--none)}.open{--c:var(--open)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:20px;font-size:15px;color:var(--mut)}.key span{display:flex;gap:8px;align-items:center}.key i{width:18px;height:7px}
+.things{background:var(--floor)}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:26px 16px}
+.grid a{text-decoration:none;display:flex;flex-direction:column;text-align:center;line-height:1.25}
+.grid img{width:100%;height:clamp(120px,12vw,190px);object-fit:contain;object-position:bottom;margin-bottom:12px;transition:transform .25s ease}
+.grid a:hover img{transform:translateY(-8px)}
+.grid .big{grid-area:span 2/span 2}.grid .big img{height:auto;flex:1 1 0}
+.grid small{display:block;color:var(--mut);font-size:15px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(5,1fr)}.grid img{height:clamp(110px,20vw,190px)}}
+@media(max-width:760px){
+.hero .go{bottom:9%}.film{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}.film img{height:auto;aspect-ratio:16/9}
+.grid{grid-template-columns:repeat(2,1fr)}.grid img{height:130px}.grid .big{grid-area:auto/span 2}.grid a:last-child{grid-column:span 2}.hero img{top:17%;height:83%}.grid .big img{height:260px;flex:none}section{padding-block:34px 40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="site.css">
+<script>window.SITE=1</script>
 </head>
 <body>
-<canvas id="gl"></canvas>
-
-<div id="app">
-  <header>
-    <h1 data-t="title">Комната</h1>
-    <div class="right">
-      <button id="lang" class="quiet" lang="en">EN</button>
-      <button id="bare" class="quiet" data-t="bare">Только комната</button>
-    </div>
-  </header>
-
-  <section id="view" aria-label="3D">
-    <div id="names" aria-hidden="true"></div>
-    <nav id="views"></nav>
-    <p id="hint" data-t="hint"></p>
-    <div id="pad" data-ta="pad" aria-label="Идти" role="group"><i></i></div>
-    <div id="busy" role="status" hidden></div>
-    <div id="note" role="alert" hidden><div><b></b><p></p><pre hidden></pre><button data-t="ok">Понятно</button></div></div>
-    <button id="unbare" data-t="unbare" hidden>Показать панели</button>
-  </section>
-
-  <section id="strip">
-    <p id="total"></p>
-    <div id="flat"></div>
-  </section>
-
-  <div id="bar">
-    <button id="play" class="icon" aria-label="Пуск"><svg viewBox="0 0 24 24"><path class="a" d="M7 4.5v15l12-7.5z"/><path class="b" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
-    <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Время">
-    <output id="time">0:00</output>
-    <button id="loop" class="icon toggle" aria-pressed="true" data-ta="loop" aria-label="По кругу"><svg viewBox="0 0 24 24"><path d="M7 6h9a4 4 0 0 1 4 4v2h-2v-2a2 2 0 0 0-2-2H7v3L2.500 7 7 3zM17 18H8a4 4 0 0 1-4-4v-2h2v2a2 2 0 0 0 2 2h9v-3l4.500 4L17 21z"/></svg></button>
-    <button id="sound" class="icon toggle" aria-pressed="false" data-ta="sound" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="on" d="M15 8.500a5 5 0 0 1 0 7M17.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-    <button id="more" aria-expanded="false" aria-controls="panel" data-t="more">Настройки</button>
-  </div>
-
-  <aside id="panel">
-    <div id="mode" class="seg" role="group">
-      <button data-mode="flat" aria-pressed="true" data-t="modeFlat">Одна картинка</button>
-      <button data-mode="ready" aria-pressed="false" data-t="modeReady">Готовые экраны</button>
-    </div>
-
-    <div id="flatMode">
-      <section>
-        <h2 data-t="source">Картинка</h2>
-        <div id="tabs" class="chips" hidden></div>
-        <div id="clips"></div>
-        <label class="file button"><input id="own" type="file" accept="video/*,image/*,.mov,.mp4,.webm,.m4v"><span data-t="own">Открыть свой файл</span></label>
-        <p id="sourceName" class="dim"></p>
-      </section>
-      <section>
-        <h2 data-t="point">Точка зрителя</h2>
-        <div id="presets" class="chips"></div>
-        <div id="sliders"></div>
-      </section>
-      <section class="narrow">
-        <h2 data-t="left">Стены без картинки</h2>
-        <div id="rows"></div>
-      </section>
-    </div>
-
-    <div id="readyMode" hidden>
-      <section>
-        <h2 data-t="files">Файлы по экранам</h2>
-        <p class="dim" data-t="filesHelp"></p>
-        <label class="file button"><input id="many" type="file" multiple accept="video/*,image/*,.mov,.mp4,.webm,.m4v"><span data-t="openMany">Открыть файлы</span></label>
-        <button id="fromCut" data-t="fromCut">Взять текущий кадр</button>
-        <div id="files"></div>
-        <p id="missing" class="dim"></p>
-      </section>
-    </div>
-
-    <section>
-      <h2 data-t="showH">Показывать</h2>
-      <div id="shows"></div>
-    </section>
-
-    <section id="cutting">
-      <h2 data-t="cutH">Нарезка</h2>
-      <button id="cut" class="main" data-t="cut">Нарезать этот кадр</button>
-      <p class="dim" data-t="cmdHelp"></p>
-      <pre id="cmd"></pre>
-      <button id="copy" data-t="copy">Скопировать команду</button>
-    </section>
-  </aside>
-</div>
-
-<dialog id="slices">
-  <header><h2 data-t="slices">Нарезанный кадр</h2><div class="right"><button id="zip" class="main" data-t="zip">Сохранить всё (ZIP)</button><button id="close" data-t="close">Закрыть</button></div></header>
-  <p id="saveNote" class="dim"></p>
-  <div id="sheet"></div>
-</dialog>
-<div id="drop" hidden data-t="drop">Отпустите файлы здесь</div>
-
-<script src="geometry.js" defer></script>
-<script src="vendor/three.js" defer></script>
-<script src="room.js" defer></script>
-<script src="app.js" defer></script>
+<nav class="site" aria-label="Разделы сайта"><a href="./" aria-current="page" data-en="JO">ДЖО</a><a href="room.html" data-en="Room">Комната</a><a href="roadmap/" data-en="Roadmap">Роадмап</a><a href="props/" data-en="Props">Реквизит</a></nav>
+<a class="hero" href="room.html"><img src="img/room.jpg" alt="Комната проекций: акварельная квартира на стенах, силуэт актрисы на сцене" fetchpriority="high"><div><h1>ДЖО</h1><p>Рисованная проекция для моноспектакля</p></div><span class="go">Войти в комнату проекций</span></a>
+<section>
+<div class="top"><div><h2>Роадмап</h2><p>57 шотов в 13 сценах. Картинка есть у 47, видео у 41, утверждено 0.</p></div><a class="go" href="roadmap/">Открыть роадмап</a></div>
+<div class="film"><a href="roadmap/#s1"><img src="roadmap/img/r3.jpg" alt="" loading="lazy" style="object-position:50%"><b>1 Комната</b><span><i class="see"></i><i class="see"></i><i class="see"></i><i class="see"></i></span></a><a href="roadmap/#s2"><img src="roadmap/img/b2.jpg" alt="" loading="lazy" style="object-position:62%"><b>2 Бал</b><span><i class="see"></i><i class="see"></i><i class="see"></i><i class="see"></i></span></a><a href="roadmap/#s3"><img src="roadmap/img/a34.jpg" alt="" loading="lazy" style="object-position:50%"><b>3 Париж</b><span><i class="see"></i><i class="see"></i><i class="pic"></i><i class="see"></i><i class="see"></i><i class="see"></i><i class="see"></i><i class="see"></i></span></a><a href="roadmap/#s4"><img src="roadmap/img/n6_market.jpg" alt="" loading="lazy" style="object-position:97%"><b>4 Рынок</b><span><i class="see"></i><i class="see"></i><i class="see"></i><i class="pic"></i></span></a><a href="roadmap/#s5"><img src="roadmap/img/n5_one_by_one.jpg" alt="" loading="lazy" style="object-position:50%"><b>5 Картины</b><span><i class="pic"></i><i class="see"></i><i class="open"></i><i class="see"></i><i class="see"></i></span></a><a href="roadmap/#s6"><img src="roadmap/img/n6_winter.jpg" alt="" loading="lazy" style="object-position:50%"><b>6 Зима</b><span><i class="see"></i><i class="see"></i><i class="see"></i></span></a><a href="roadmap/#s7"><img src="roadmap/img/n7_visit.jpg" alt="" loading="lazy" style="object-position:42%"><b>7 Выставка</b><span><i class="pic"></i><i class="see"></i><i class="see"></i><i class="see"></i></span></a><a href="roadmap/#s8"><img src="roadmap/img/t1.jpg" alt="" loading="lazy" style="object-position:50%"><b>8 Кухня</b><span><i class="see"></i><i class="see"></i></span></a><a href="roadmap/#s9"><img src="roadmap/img/t1b.jpg" alt="" loading="lazy" style="object-position:50%"><b>9 Мольберт</b><span><i class="see"></i><i class="none"></i><i class="open"></i></span></a><a href="roadmap/#s10"><img src="roadmap/img/n7_big_visit.jpg" alt="" loading="lazy" style="object-position:50%"><b>10 Музей</b><span><i class="see"></i><i class="see"></i><i class="none"></i><i class="none"></i><i class="pic"></i></span></a><a href="roadmap/#s11"><img src="roadmap/img/n6_cemetery.jpg" alt="" loading="lazy" style="object-position:50%"><b>11 Кладбище</b><span><i class="see"></i><i class="see"></i><i class="see"></i><i class="see"></i><i class="see"></i><i class="see"></i><i class="see"></i></span></a><a href="roadmap/#s12"><img src="roadmap/img/s12F.jpg" alt="" loading="lazy" style="object-position:41%"><b>12 Старость</b><span><i class="none"></i><i class="none"></i><i class="none"></i></span></a><a href="roadmap/#s13"><img src="roadmap/img/k13.jpg" alt="" loading="lazy" style="object-position:62%"><b>13 Финал</b><span><i class="see"></i><i class="none"></i><i class="pic"></i><i class="see"></i><i class="none"></i></span></a></div>
+<div class="key"><span><i class="ok"></i>утверждено</span><span><i class="see"></i>видео есть</span><span><i class="pic"></i>картинка есть</span><span><i class="none"></i>картинки нет</span><span><i class="open"></i>не решено</span></div>
+</section>
+<section class="things">
+<div class="top"><div><h2>Реквизит в папке</h2><p>Все вещи складываются плоско в одну папку. Нажми на вещь: покажу, как она раскрывается.</p></div><a class="go" href="props/">Открыть реквизит</a></div>
+<div class="grid"><a class="big" href="props/#folder"><img src="img/folder.webp" alt="" loading="lazy"><span>Папка<small>все слои</small></span></a><a href="props/#boot"><img src="img/boot.webp" alt="" loading="lazy"><span>Ботинок Тео<small>сцена 2</small></span></a><a href="props/#chicken"><img src="img/chicken.webp" alt="" loading="lazy"><span>Подушка-курица<small>сцены 1 и 4</small></span></a><a href="props/#chair"><img src="img/chair.webp" alt="" loading="lazy"><span>Стул<small>сцена 3</small></span></a><a href="props/#vase"><img src="img/vase.webp" alt="" loading="lazy"><span>Ваза с цветами<small>сцена 3</small></span></a><a href="props/#axe"><img src="img/axe.webp" alt="" loading="lazy"><span>Топор<small>сцена 4</small></span></a><a href="props/#mop"><img src="img/mop.webp" alt="" loading="lazy"><span>Швабра<small>сцена 8</small></span></a><a href="props/#shovel"><img src="img/shovel.webp" alt="" loading="lazy"><span>Лопата<small>сцена 11</small></span></a><a href="props/#easel"><img src="img/easel.webp" alt="" loading="lazy"><span>Мольберт и холст<small>сцена 9</small></span></a><a href="props/#sun"><img src="img/sun.webp" alt="" loading="lazy"><span>Подсолнухи<small>сцена 12</small></span></a><a href="props/#people"><img src="img/people.webp" alt="" loading="lazy"><span>Посетители<small>сцена 7</small></span></a><a href="props/#narrow"><img src="img/narrow.webp" alt="" loading="lazy"><span>Узкая рама<small>сцена не выбрана</small></span></a><a href="props/#potato"><img src="img/potato.webp" alt="" loading="lazy"><span>Картошка<small>сцена 8</small></span></a><a href="props/#sheet"><img src="img/sheet.webp" alt="" loading="lazy"><span>Простыня<small>сцена 1</small></span></a></div>
+</section>
 </body>
 </html>

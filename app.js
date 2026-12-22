@@ -203,6 +203,7 @@ function setSource(m) {
 async function loadClip(i, at = 0) {
   const my = ++token, f = CLIPS[i].f, pic = CLIPS[i].tab === 'pic';
   clip = i; own = null; base = f; marks();
+  if ($('toRoadmap')) $('toRoadmap').href = `roadmap/#s${CLIPS[i].n}`;   // the site's top bar follows the scene
   if (pic) {
     try {
       busy(t.reading);
@@ -565,6 +566,7 @@ async function look() {
 function speak() {
   document.documentElement.lang = lang; t = T[lang];
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t];
+  for (const e of document.querySelectorAll('[data-en]')) { e.dataset.ru ??= e.textContent; e.textContent = e.dataset[lang]; }
   for (const e of document.querySelectorAll('[data-ta]')) { e.setAttribute('aria-label', t[e.dataset.ta]); e.title = t[e.dataset.ta]; }
   $('seek').setAttribute('aria-label', t.time); $('play').setAttribute('aria-label', playing ? t.pause : t.play);
   $('lang').textContent = lang === 'ru' ? 'EN' : 'RU'; $('lang').lang = lang === 'ru' ? 'en' : 'ru';
@@ -608,7 +610,11 @@ function frame(now) {
   }
 }
 state.personHeight = START.person; speak(); Object.assign(view, VIEWS.start()); fly(VIEWS.start(), 'start'); for (const k in SHOWS) applyShow(k);
-layout(); look(); loadClip(START.clip, START.at); requestAnimationFrame(frame);
+// room.html#n7_visit opens that clip
+const asked = () => CLIPS.findIndex(c => c.f === location.hash.slice(1));
+const open = i => { tab = CLIPS[i].tab; loadClip(i); shelf(); };
+addEventListener('hashchange', () => { if (asked() >= 0) open(asked()); });
+layout(); look(); asked() >= 0 ? open(asked()) : loadClip(START.clip, START.at); requestAnimationFrame(frame);
 
 // a new version of the page keeps the settings
 window.claude?.hot?.snapshot?.(() => ({ p: state.p, lang, clip: CLIPS[clip].f }));

@@ -1,0 +1,4 @@
+/* the bar above the room app, which fills the window */
+.site{position:fixed;inset:0 0 auto}
+body:not(.bare) #app{top:46px}
+body.bare .site{display:none}

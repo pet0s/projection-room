@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Комната проекций</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:wght@400;500;650&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Oranienbaum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="room.css">
+<script>window.SITE=1</script>
+</head>
+<body>
+<nav class="site" aria-label="Разделы сайта"><a href="./" data-en="JO">ДЖО</a><a href="room.html" aria-current="page" data-en="Room">Комната</a><a href="roadmap/" id="toRoadmap" data-en="Roadmap">Роадмап</a><a href="props/" data-en="Props">Реквизит</a></nav>
+<canvas id="gl"></canvas>
+
+<div id="app">
+  <header>
+    <h1 data-t="title">Комната</h1>
+    <div class="right">
+      <button id="lang" class="quiet" lang="en">EN</button>
+      <button id="bare" class="quiet" data-t="bare">Только комната</button>
+    </div>
+  </header>
+
+  <section id="view" aria-label="3D">
+    <div id="names" aria-hidden="true"></div>
+    <nav id="views"></nav>
+    <p id="hint" data-t="hint"></p>
+    <div id="pad" data-ta="pad" aria-label="Идти" role="group"><i></i></div>
+    <div id="busy" role="status" hidden></div>
+    <div id="note" role="alert" hidden><div><b></b><p></p><pre hidden></pre><button data-t="ok">Понятно</button></div></div>
+    <button id="unbare" data-t="unbare" hidden>Показать панели</button>
+  </section>
+
+  <section id="strip">
+    <p id="total"></p>
+    <div id="flat"></div>
+  </section>
+
+  <div id="bar">
+    <button id="play" class="icon" aria-label="Пуск"><svg viewBox="0 0 24 24"><path class="a" d="M7 4.5v15l12-7.5z"/><path class="b" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
+    <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Время">
+    <output id="time">0:00</output>
+    <button id="loop" class="icon toggle" aria-pressed="true" data-ta="loop" aria-label="По кругу"><svg viewBox="0 0 24 24"><path d="M7 6h9a4 4 0 0 1 4 4v2h-2v-2a2 2 0 0 0-2-2H7v3L2.500 7 7 3zM17 18H8a4 4 0 0 1-4-4v-2h2v2a2 2 0 0 0 2 2h9v-3l4.500 4L17 21z"/></svg></button>
+    <button id="sound" class="icon toggle" aria-pressed="false" data-ta="sound" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="on" d="M15 8.500a5 5 0 0 1 0 7M17.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button id="more" aria-expanded="false" aria-controls="panel" data-t="more">Настройки</button>
+  </div>
+
+  <aside id="panel">
+    <div id="mode" class="seg" role="group">
+      <button data-mode="flat" aria-pressed="true" data-t="modeFlat">Одна картинка</button>
+      <button data-mode="ready" aria-pressed="false" data-t="modeReady">Готовые экраны</button>
+    </div>
+
+    <div id="flatMode">
+      <section>
+        <h2 data-t="source">Картинка</h2>
+        <div id="tabs" class="chips" hidden></div>
+        <div id="clips"></div>
+        <label class="file button"><input id="own" type="file" accept="video/*,image/*,.mov,.mp4,.webm,.m4v"><span data-t="own">Открыть свой файл</span></label>
+        <p id="sourceName" class="dim"></p>
+      </section>
+      <section>
+        <h2 data-t="point">Точка зрителя</h2>
+        <div id="presets" class="chips"></div>
+        <div id="sliders"></div>
+      </section>
+      <section class="narrow">
+        <h2 data-t="left">Стены без картинки</h2>
+        <div id="rows"></div>
+      </section>
+    </div>
+
+    <div id="readyMode" hidden>
+      <section>
+        <h2 data-t="files">Файлы по экранам</h2>
+        <p class="dim" data-t="filesHelp"></p>
+        <label class="file button"><input id="many" type="file" multiple accept="video/*,image/*,.mov,.mp4,.webm,.m4v"><span data-t="openMany">Открыть файлы</span></label>
+        <button id="fromCut" data-t="fromCut">Взять текущий кадр</button>
+        <div id="files"></div>
+        <p id="missing" class="dim"></p>
+      </section>
+    </div>
+
+    <section>
+      <h2 data-t="showH">Показывать</h2>
+      <div id="shows"></div>
+    </section>
+
+    <section id="cutting">
+      <h2 data-t="cutH">Нарезка</h2>
+      <button id="cut" class="main" data-t="cut">Нарезать этот кадр</button>
+      <p class="dim" data-t="cmdHelp"></p>
+      <pre id="cmd"></pre>
+      <button id="copy" data-t="copy">Скопировать команду</button>
+    </section>
+  </aside>
+</div>
+
+<dialog id="slices">
+  <header><h2 data-t="slices">Нарезанный кадр</h2><div class="right"><button id="zip" class="main" data-t="zip">Сохранить всё (ZIP)</button><button id="close" data-t="close">Закрыть</button></div></header>
+  <p id="saveNote" class="dim"></p>
+  <div id="sheet"></div>
+</dialog>
+<div id="drop" hidden data-t="drop">Отпустите файлы здесь</div>
+
+<script src="geometry.js" defer></script>
+<script src="vendor/three.js" defer></script>
+<script src="room.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
