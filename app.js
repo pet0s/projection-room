@@ -61,7 +61,7 @@ const CLIPS = [
   ['m2_theo_dance', 2, 'new', 'Тео: танец', 'Theo: dances'],
   ['m2_theo_out', 2, 'new', 'Тео: уход, зал смывается', 'Theo: leaves, the hall washes away'],
   ['m2b_guests', 2, 'new', 'Гости танцуют (подняты)', 'The guests dance (higher)'],
-  ['m2c_theo_in', 2, 'new', 'Тео-гигант влетает', 'Giant Theo bursts in'],
+  ['m2d_theo_in', 2, 'new', 'Тео вламывается через окно', 'Theo breaks in through the window'],
   ['m2c_theo_dance', 2, 'new', 'Тео-гигант танцует', 'Giant Theo dances'],
   ['m2c_theo_out', 2, 'new', 'Тео-гигант уходит', 'Giant Theo leaves'],
   ['m3_drawing', 3, 'new', 'Квартира рисуется', 'The apartment is drawn'],
