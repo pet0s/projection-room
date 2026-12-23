@@ -57,7 +57,6 @@ const CLIPS = [
   ['m1_room_to_ball', 1, 'new', 'Комнату смывает, бал', 'The room washes away, the ball'],
   ['m1b_room_to_ball', 1, 'new', 'Комнату смывает, бал (пары подняты)', 'The room washes away, the ball (couples higher)'],
   ['m2_guests', 2, 'new', 'Гости танцуют', 'The guests dance'],
-  ['m2_theo_in', 2, 'new', 'Тео: вход и поклон', 'Theo: enters and bows'],
   ['m2_theo_dance', 2, 'new', 'Тео: танец', 'Theo: dances'],
   ['m2_theo_out', 2, 'new', 'Тео: уход, зал смывается', 'Theo: leaves, the hall washes away'],
   ['m2b_guests', 2, 'new', 'Гости танцуют (подняты)', 'The guests dance (higher)'],
