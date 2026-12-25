@@ -172,7 +172,7 @@ function svg(q, mm) {
 }
 /* How much to buy. Cloth folds are cut right through, so big things are laid out panel by panel; parts go on sheets in rows, the longest first. */
 function shopping() {
-  const SH = { 3: [1200, 800], 1.5: [1000, 700], 4: [1525, 760] }, got = { 3: [], 1.5: [], 4: [] }, folds = { cloth: 0, crease: 0 }, seen = new Set();
+  const SH = { 3: [1200, 800], 1.5: [1000, 700], 4: [1250, 830] }, got = { 3: [], 1.5: [], 4: [] }, folds = { cloth: 0, crease: 0 }, seen = new Set();
   for (const o of P) for (const q of o.pieces) {
     const id = q.id || o.id + q.name + q.pack.x + '/' + q.pack.y; if (seen.has(id)) continue; seen.add(id);
     if (!got[q.t]) continue;
@@ -185,11 +185,7 @@ function shopping() {
   const sheets = t => { const [W1, H1] = SH[t], rows = []; const use = [];
     for (const [a, b] of got[t].sort((x, y) => y[1] - x[1])) { let done = false; for (const s of use) { for (const r of s.r) if (b <= r.h && r.x + a <= W1) { r.x += a; done = true; break; } if (!done && s.y + b <= H1) { s.r.push({ h: b, x: a }); s.y += b; done = true; } if (done) break; } if (!done) use.push({ y: b, r: [{ h: b, x: a }] }); }
     return use.length; };
-  const n = { 3: sheets(3), 1.5: sheets(1.5), 4: sheets(4) }, spare = v => Math.ceil(v * 1.25);
-  const rows = [['Гофрокартон 3 мм, лист 120 × 80 см', n[3], spare(n[3]), 'листов'], ['Микрогофра 1,5 мм, лист 100 × 70 см', n[1.5], spare(n[1.5]), 'листов'], ['Фанера 4 мм, лист 152 × 76 см', n[4], n[4], 'лист'],
-    ['Пенокартон или гофра 5 мм для папки, 90 × 65 см', 2, 2, 'листа'], ['Белая тонкая ткань для простыни, 150 × 200 см', 1, 1, 'отрез'], ['Полоска бязи 4 см для сгибов, с двух сторон', Math.ceil(folds.cloth * 2), Math.ceil(folds.cloth * 2.5), 'м'],
-    ['Болт М4 с гайкой-барашком для мольберта', 7, 10, 'шт.'], ['Плоский магнит 10 × 2 мм', 24, 30, 'шт.'], ['Витой телефонный шнур', 1, 1, 'шт.'], ['Клей ПВА, литр', 1, 1, 'шт.'], ['Грунт под акварель или гуашь, литр', 1, 1, 'шт.']];
-  return rows;
+  return { 3: sheets(3), 1.5: sheets(1.5), 4: sheets(4) };
 }
 let scale = .3, files = [], saver = null;
 const cm = v => (Math.round(v / 1) / 10).toString().replace('.', ','), MAT = { 3: 'гофрокартон 3 мм', 1.5: 'микрогофра 1,5 мм', 4: 'фанера 4 мм', .4: 'ткань' };
@@ -204,7 +200,11 @@ const sheetFile = () => { let y = 0, w = 0, o = ''; for (const [, t] of files) {
 Promise.resolve(window.claude?.use?.('downloads')).then(d => { saver = d || (self === top && !window.claude ? { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); } } : null); $('save').hidden = !saver; }, () => {});
 $('save').onclick = () => saver?.save({ filename: `${cur.id}-1x1.svg`, data: new Blob([sheetFile()], { type: 'image/svg+xml' }) }).catch(() => {});
 
-$('buy').innerHTML = '<thead><tr><th>Что</th><th>Нужно</th><th>С запасом</th></tr></thead><tbody>' + shopping().map(([a, b, c, u]) => `<tr><td>${a}</td><td>${b} ${u}</td><td>${c} ${u}</td></tr>`).join('') + '</tbody>';
+const E = window.JOE_EST, eur = v => v.replace('.', ',') + ' €';
+$('buy').innerHTML = '<thead><tr><th>Материал</th><th>Сколько</th><th class="r o">Цена</th><th class="r">Сумма</th><th class="o">Магазин</th></tr></thead><tbody>' + E.rows.map(r => r.h ? `<tr class="g"><th colspan="5">${r.h}</th></tr>` : `<tr><td>${r.n}${r.t ? `<small>${r.t}</small>` : ''}<a class="m" href="${r.u}" target="_blank" rel="noopener">${r.s}</a></td><td>${r.q}</td><td class="r o">${eur(r.p)}</td><td class="r">${eur(r.m)}</td><td class="o"><a href="${r.u}" target="_blank" rel="noopener">${r.s}</a></td></tr>`).join('')
+  + '</tbody><tfoot>' + [['Материалы и доставка', E.sum], ['Запас 20% на брак и мелочи', E.spare], ['Итого', E.total, 'sum']].map(([a, v, c]) => `<tr class="${c || ''}"><td colspan="2">${a}</td><td class="o"></td><td class="r">${eur(v)}</td><td class="o"></td></tr>`).join('') + '</tfoot>';
+{ const n = shopping(); $('buyold').hidden = n[3] <= 18 && n[1.5] <= 7 && n[4] <= 1; }   // the sheet counts in estimate.py
+$('xlsx').hidden = !window.SITE;
 
 // ---------- page
 function stops() { [...$('stops').children].forEach((b, i) => b.setAttribute('aria-current', Math.abs(s - i) < .02)); }
@@ -236,6 +236,6 @@ gc.onpointerup = gc.onpointercancel = () => { grab = null; };
 gc.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) return; e.preventDefault(); zoom = Math.min(4, Math.max(.6, zoom * Math.exp(-e.deltaY * .003))); dirty = true; }, { passive: false });
 const ro = new ResizeObserver(() => { dirty = true; }); ro.observe($('stage'));
 addEventListener('resize', pattern); addEventListener('hashchange', () => { const o = ITEMS.find(x => x.id === location.hash.slice(1)); if (o && o !== cur) pick(o, true); });
-pick(ITEMS.find(x => x.id === location.hash.slice(1)) || ITEMS[1], true); requestAnimationFrame(loop);
+pick(ITEMS.find(x => x.id === location.hash.slice(1)) || ITEMS[1], true); if (location.hash === '#smeta') { const go = () => $('smeta').scrollIntoView(); go(); addEventListener('load', go, { once: true }); document.fonts?.ready.then(go); } requestAnimationFrame(loop);
 window.JOE = { pick: (id, v) => { const o = ITEMS.find(x => x.id === id); pick(o); aim = null; s = v; view = null; $('s').value = v; stops(); draw(); view = null; draw(); }, ids: ITEMS.map(o => [o.id, o.states.length]) };
 }

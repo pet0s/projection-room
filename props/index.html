@@ -51,7 +51,10 @@ figure svg{display:block;max-width:100%;height:auto;overflow:visible}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px 40px}.two h3{font-size:18px;font-weight:600;margin-bottom:3px}.two p{max-width:62ch}
 .fix svg{display:block;width:100%;max-width:340px;margin-bottom:8px}.fix path{stroke-linejoin:round;stroke-linecap:round}.bd,.bd path{fill:var(--kraft);stroke:var(--ink);stroke-width:1.5}.cl{fill:none;stroke:var(--fold);stroke-width:4}.cp{fill:var(--card);stroke:var(--fold);stroke-width:2.5}.ar,.fl{fill:none;stroke:var(--ink);stroke-width:2}.st path{fill:none;stroke:var(--kraft);stroke-width:5}
 #lang{display:flex;margin-left:auto}#lang button{min-width:44px;min-height:40px;font-size:15px;font-weight:500;color:var(--mut);border-radius:8px}#lang [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#buy{border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums;min-width:min(100%,520px)}#buy th{text-align:left;font-weight:600;font-size:15px;color:var(--mut)}#buy td,#buy th{padding:9px 22px 9px 0;border-bottom:1px solid var(--line,#0002);vertical-align:top}#buy td:nth-child(n+2){white-space:nowrap}
+#buy{border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums;width:100%;max-width:980px}#buy th{text-align:left;font-weight:600;font-size:15px;color:var(--mut)}#buy td,#buy th{padding:9px 22px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}#buy .r{text-align:right;white-space:nowrap}#buy td:nth-child(2){white-space:nowrap}#buy small{display:block;color:var(--mut);font-size:14px;line-height:1.35;max-width:52ch}#buy .m{display:none;font-size:14px}#buy a{color:inherit;text-underline-offset:3px}#buy .g th{color:var(--ink);padding-top:20px}#buy tfoot td{border-bottom:0;padding-block:5px}#buy tfoot tr:first-child td{padding-top:14px}#buy .sum td{font-size:22px;font-weight:600}
+#smeta h3{font-size:18px;font-weight:600;margin:22px 0 3px}.out{padding-left:20px}.out li{margin:2px 0}.warn{margin-top:12px;color:var(--fold);font-weight:500}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}.btn[hidden]{display:none}
+@media(max-width:640px){#buy td,#buy th{padding-right:12px}#buy .o{display:none}#buy .m{display:inline-block;padding-block:4px}#buy .r{padding-right:0}#buy{font-size:15px}}
 @media(max-width:900px){#main{grid-template-columns:minmax(0,1fr)}#stage{min-height:min(62vh,520px)}}
 </style>
 <meta name="robots" content="noindex">
@@ -81,7 +84,7 @@ figure svg{display:block;max-width:100%;height:auto;overflow:visible}
   <div><svg viewBox="0 0 300 120" role="img" aria-label="Узкая рама сбоку: сзади косынка и мешочек с песком"><path class="bd" d="M120 6h10v100h-10z"/><path class="bd" d="M130 60l62 38v8h-62z"/><path class="cp" d="M166 86c8-7 24-7 26 0l3 12h-32z"/><path class="fl" d="M60 107h190"/></svg><h3>Узкая рама</h3><p>Сзади к ней пришиты две косынки, они отгибаются, как крылья. На них кладётся мешочек с песком на полкило.</p></div>
   <div><svg viewBox="0 0 300 120" role="img" aria-label="Решётка мольберта: сложена и раскрыта, полочка на двух заклёпках"><g class="st"><path d="M20 84l90 6M20 90l90-6M20 92l90 6M20 98l90-6M20 100l90 6M20 106l90-6"/><path d="M190 106l46-33M236 106l-46-33M190 73l46-33M236 73l-46-33M190 40l46-33M236 40l-46-33"/></g><path class="cp" d="M170 70h86v6h-86z"/><path class="ar" d="M130 92c20-4 26-20 28-44m-7 9l7-9 7 9"/></svg><h3>Мольберт</h3><p>Планки связаны крест-накрест, как в вешалке-гармошке. Пока нет полочки, решётка складывается. Полочка соединяет две заклёпки, расстояние между ними больше не меняется, и всё стоит жёстко на трёх точках.</p></div>
 </div></section>
-<section class="in"><h2>Материалы для сметы</h2><p style="max-width:62ch;margin-bottom:12px;color:var(--mut)">Посчитано по выкройкам. Размер листов обычный, у поставщика он может быть другим. Цен здесь нет: их нужно узнать в магазине.</p><div style="overflow-x:auto"><table id="buy"></table></div></section>
+<section class="in" id="smeta"><div class="top"><div style="flex:1 1 320px"><h2>Смета на материалы</h2><p>Цены с сайтов латвийских магазинов на 25 декабря 2026 года. Количество посчитано по выкройкам, в картоне ещё не проверено.</p></div><a id="xlsx" class="btn" href="smeta.xlsx" download hidden>Скачать таблицу Excel</a></div><div style="overflow-x:auto"><table id="buy"></table></div><p id="buyold" class="warn" hidden>Выкройки изменились: количество листов в смете нужно пересчитать.</p><h3>Не входит в сумму</h3><ul class="out"><li>Работа: вырезать, покрасить, собрать</li><li>Перевозка готового реквизита в зал</li><li>Обработка от огня, если зал её потребует</li><li>Крепкий стул, если актриса на него садится</li><li>Мешочек с песком для узкой рамы</li></ul></section>
 <section class="in" style="background:var(--card)"><h2>Что решить до раскроя</h2><div class="two">
   <div><h3>Размер папки</h3><p>Сейчас А1, снаружи примерно 90 × 65 см. В папку А2 ботинок и человек в рост не войдут, если не складывать их вдвое чаще.</p></div>
   <div><h3>Садится ли актриса на стул</h3><p>Если да, картонный не годится, нужен складной из фанеры, и его проверяют под весом до репетиции.</p></div>
@@ -91,6 +94,7 @@ figure svg{display:block;max-width:100%;height:auto;overflow:visible}
 </div></section>
 <script src="three.min.js"></script>
 <script src="props.js"></script>
+<script src="estimate.js"></script>
 <script src="app.js"></script>
 <script src="lang.js"></script>
 </body>
