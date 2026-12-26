@@ -200,11 +200,12 @@ const sheetFile = () => { let y = 0, w = 0, o = ''; for (const [, t] of files) {
 Promise.resolve(window.claude?.use?.('downloads')).then(d => { saver = d || (self === top && !window.claude ? { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); } } : null); $('save').hidden = !saver; }, () => {});
 $('save').onclick = () => saver?.save({ filename: `${cur.id}-1x1.svg`, data: new Blob([sheetFile()], { type: 'image/svg+xml' }) }).catch(() => {});
 
+if (window.JOE_EST) {   // on the public site the estimate has its own page
 const E = window.JOE_EST, eur = v => v.replace('.', ',') + ' €';
 $('buy').innerHTML = '<thead><tr><th>Материал</th><th>Сколько</th><th class="r o">Цена</th><th class="r">Сумма</th><th class="o">Магазин</th></tr></thead><tbody>' + E.rows.map(r => r.h ? `<tr class="g"><th colspan="5">${r.h}</th></tr>` : `<tr><td>${r.n}${r.t ? `<small>${r.t}</small>` : ''}<a class="m" href="${r.u}" target="_blank" rel="noopener">${r.s}</a></td><td>${r.q}</td><td class="r o">${eur(r.p)}</td><td class="r">${eur(r.m)}</td><td class="o"><a href="${r.u}" target="_blank" rel="noopener">${r.s}</a></td></tr>`).join('')
   + '</tbody><tfoot>' + [['Материалы и доставка', E.sum], ['Запас 20% на брак и мелочи', E.spare], ['Итого', E.total, 'sum']].map(([a, v, c]) => `<tr class="${c || ''}"><td colspan="2">${a}</td><td class="o"></td><td class="r">${eur(v)}</td><td class="o"></td></tr>`).join('') + '</tfoot>';
 { const n = shopping(); $('buyold').hidden = n[3] <= 18 && n[1.5] <= 7 && n[4] <= 1; }   // the sheet counts in estimate.py
-$('xlsx').hidden = !window.SITE;
+}
 
 // ---------- page
 function stops() { [...$('stops').children].forEach((b, i) => b.setAttribute('aria-current', Math.abs(s - i) < .02)); }
@@ -236,6 +237,6 @@ gc.onpointerup = gc.onpointercancel = () => { grab = null; };
 gc.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) return; e.preventDefault(); zoom = Math.min(4, Math.max(.6, zoom * Math.exp(-e.deltaY * .003))); dirty = true; }, { passive: false });
 const ro = new ResizeObserver(() => { dirty = true; }); ro.observe($('stage'));
 addEventListener('resize', pattern); addEventListener('hashchange', () => { const o = ITEMS.find(x => x.id === location.hash.slice(1)); if (o && o !== cur) pick(o, true); });
-pick(ITEMS.find(x => x.id === location.hash.slice(1)) || ITEMS[1], true); if (location.hash === '#smeta') { const go = () => $('smeta').scrollIntoView(); go(); addEventListener('load', go, { once: true }); document.fonts?.ready.then(go); } requestAnimationFrame(loop);
+pick(ITEMS.find(x => x.id === location.hash.slice(1)) || ITEMS[1], true); requestAnimationFrame(loop);
 window.JOE = { pick: (id, v) => { const o = ITEMS.find(x => x.id === id); pick(o); aim = null; s = v; view = null; $('s').value = v; stops(); draw(); view = null; draw(); }, ids: ITEMS.map(o => [o.id, o.states.length]) };
 }

@@ -210,7 +210,7 @@ window.JOE_EN = {
 "разговор с сыном": "talk with the son",
 "Смета на материалы": "Cost of materials",
 "Цены с сайтов латвийских магазинов на 25 декабря 2026 года. Количество посчитано по выкройкам, в картоне ещё не проверено.": "Prices from the websites of Latvian shops on 25 December 2026. Quantities are counted from the patterns and not yet tested in cardboard.",
-"Скачать таблицу Excel": "Download the Excel sheet",
+"Открыть смету": "Open the estimate",
 "Выкройки изменились: количество листов в смете нужно пересчитать.": "The patterns have changed: the number of sheets in the estimate has to be counted again.",
 "Не входит в сумму": "Not included",
 "Работа: вырезать, покрасить, собрать": "Work: cutting, painting, assembling",
@@ -268,7 +268,7 @@ window.JOE_EN = {
 };
 window.JOE_LANG = (() => {
   const D = window.JOE_EN, low = s => s.replace(/(\d),(\d)/g, '$1.$2');
-  const units = [[/^сцен[аы] (.+)$/, m => 'scene ' + m[1].replace(' и ', ' and ')], [/^(\d+) слоёв, (\d+) мм картона и ткани$/, m => `${m[1]} layers, ${m[2]} mm of board and cloth`], [/^примерно (\d+) кг без самой папки$/, m => `about ${m[1]} kg without the folder`],
+  const units = [[/^Итого ([\d,]+) € с запасом 20%$/, m => `Total ${low(m[1])} € with a 20% reserve`], [/^сцен[аы] (.+)$/, m => 'scene ' + m[1].replace(' и ', ' and ')], [/^(\d+) слоёв, (\d+) мм картона и ткани$/, m => `${m[1]} layers, ${m[2]} mm of board and cloth`], [/^примерно (\d+) кг без самой папки$/, m => `about ${m[1]} kg without the folder`],
     [/^([\d,]+) мм$/, m => low(m[1]) + ' mm'], [/^(\d+) м$/, m => m[1] + ' m'], [/^(\d+) упак\.$/, m => m[1] + (m[1] === '1' ? ' pack' : ' packs')], [/^(\d+) рулон$/, m => m[1] + ' roll'], [/^(\d+) раз$/, m => m[1] + ' time'], [/^(\d+) лист(ов|а|)$/, m => m[1] + (m[1] === '1' ? ' sheet' : ' sheets')], [/^(\d+) отрез$/, m => m[1] + ' piece'], [/^(\d+) шт\.$/, m => m[1] + ' pcs'],
     [/^(.+), (\d+) шт\.$/, m => `${say(m[1])}, ${m[2]} pcs`], [/^([\d,]+ × [\d,]+), (гофрокартон 3 мм|микрогофра 1,5 мм|фанера 4 мм|ткань)$/, m => low(m[1]) + ', ' + { г: 'corrugated board 3 mm', м: 'micro-flute 1.5 mm', ф: 'plywood 4 mm', т: 'cloth' }[m[2][0]]],
     [/^высота (\d+) см, холст (.+) см$/, m => `height ${m[1]} cm, canvas ${m[2]} cm`], [/^([\d ×]+) см( \(А1\))?$/, m => m[1] + ' cm' + (m[2] ? ' (A1)' : '')], [/^([\d]+(?: и \d+)?), (.+)$/, m => m[1].replace(' и ', ' and ') + ', ' + m[2].split(', ').map(say).join(', ')], [/^, (.+)$/, m => ', ' + m[1].split(', ').map(say).join(', ')]];
